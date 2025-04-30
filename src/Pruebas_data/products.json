@@ -1,0 +1,204 @@
+{
+  "products": [
+    {
+      "id": 1,
+      "title": "Cortina Opaca Moderna",
+      "description": "Bloquea completamente la luz solar, ideal para habitaciones oscuras.",
+      "price": 18950,
+      "stock": 12,
+      "image": "https://picsum.photos/id/10/400/400",
+      "category": "opacas",
+      "tags": ["moderno", "oscurecimiento", "habitaciones"]
+    },
+    {
+      "id": 2,
+      "title": "Cortina Translúcida Natural",
+      "description": "Permite entrada de luz natural suave manteniendo privacidad.",
+      "price": 13400,
+      "stock": 7,
+      "image": "https://picsum.photos/id/20/400/400",
+      "category": "translucidas",
+      "tags": ["transparente", "natural", "salas"]
+    },
+    {
+      "id": 3,
+      "title": "Cortina de Lino Clásico",
+      "description": "Estilo elegante con textura natural de lino.",
+      "price": 22100,
+      "stock": 4,
+      "image": "https://picsum.photos/id/30/400/400",
+      "category": "lino",
+      "tags": ["clásico", "lino", "estilo"]
+    },
+    {
+      "id": 4,
+      "title": "Cortina Infantil con Dibujos",
+      "description": "Ideal para habitaciones de niños. Colorida e hipoalergénica.",
+      "price": 15250,
+      "stock": 10,
+      "image": "https://picsum.photos/id/40/400/400",
+      "category": "infantiles",
+      "tags": ["niños", "color", "seguro"]
+    },
+    {
+      "id": 5,
+      "title": "Cortina Roller Blanca",
+      "description": "Estilo enrollable y minimalista para oficinas y cocinas.",
+      "price": 17500,
+      "stock": 8,
+      "image": "https://picsum.photos/id/50/400/400",
+      "category": "roller",
+      "tags": ["oficina", "cocina", "moderno"]
+    },
+    {
+      "id": 6,
+      "title": "Cortina Rústica de Algodón",
+      "description": "Hecha de algodón grueso, aspecto natural y acogedor.",
+      "price": 20400,
+      "stock": 5,
+      "image": "https://picsum.photos/id/60/400/400",
+      "category": "rústicas",
+      "tags": ["algodón", "rústico", "grueso"]
+    },
+    {
+      "id": 7,
+      "title": "Cortina Blackout Gris",
+      "description": "Máxima oscuridad y estilo moderno para salas y cine en casa.",
+      "price": 20900,
+      "stock": 9,
+      "image": "https://picsum.photos/id/70/400/400",
+      "category": "opacas",
+      "tags": ["blackout", "gris", "multimedia"]
+    },
+    {
+      "id": 8,
+      "title": "Cortina Zen Japonesa",
+      "description": "Diseño minimalista con inspiración japonesa.",
+      "price": 19800,
+      "stock": 6,
+      "image": "https://picsum.photos/id/80/400/400",
+      "category": "minimalistas",
+      "tags": ["zen", "japonesa", "minimal"]
+    },
+    {
+      "id": 9,
+      "title": "Cortina Floral Vintage",
+      "description": "Estilo romántico para habitaciones tradicionales.",
+      "price": 17600,
+      "stock": 3,
+      "image": "https://picsum.photos/id/90/400/400",
+      "category": "decorativas",
+      "tags": ["floral", "vintage", "romántico"]
+    },
+    {
+      "id": 10,
+      "title": "Cortina Día y Noche",
+      "description": "Combina secciones translúcidas y opacas en una sola cortina.",
+      "price": 24500,
+      "stock": 7,
+      "image": "https://picsum.photos/id/100/400/400",
+      "category": "dobles",
+      "tags": ["doble función", "combinada"]
+    },
+    {
+      "id": 11,
+      "title": "Cortina de Bambú Natural",
+      "description": "Cortina enrollable hecha de bambú 100% natural.",
+      "price": 18900,
+      "stock": 8,
+      "image": "https://picsum.photos/id/110/400/400",
+      "category": "ecológicas",
+      "tags": ["bambú", "natural", "sostenible"]
+    },
+    {
+      "id": 12,
+      "title": "Cortina Industrial Negra",
+      "description": "Para ambientes urbanos, estilo loft.",
+      "price": 21000,
+      "stock": 5,
+      "image": "https://picsum.photos/id/120/400/400",
+      "category": "modernas",
+      "tags": ["negra", "urbano", "loft"]
+    },
+    {
+      "id": 13,
+      "title": "Cortina Estampado Geométrico",
+      "description": "Diseño abstracto ideal para decoraciones modernas.",
+      "price": 19800,
+      "stock": 11,
+      "image": "https://picsum.photos/id/130/400/400",
+      "category": "decorativas",
+      "tags": ["geometría", "abstracto"]
+    },
+    {
+      "id": 14,
+      "title": "Cortina Térmica Aislante",
+      "description": "Ayuda a mantener temperatura interior.",
+      "price": 23400,
+      "stock": 4,
+      "image": "https://picsum.photos/id/140/400/400",
+      "category": "térmicas",
+      "tags": ["aislante", "invierno", "verano"]
+    },
+    {
+      "id": 15,
+      "title": "Cortina Bohemia Macramé",
+      "description": "Decorativa, tejida a mano con estilo boho chic.",
+      "price": 26500,
+      "stock": 2,
+      "image": "https://picsum.photos/id/150/400/400",
+      "category": "bohemias",
+      "tags": ["boho", "tejida", "macramé"]
+    },
+    {
+      "id": 16,
+      "title": "Cortina Impermeable de Baño",
+      "description": "Resistente al agua y con tratamiento antihongos.",
+      "price": 9900,
+      "stock": 15,
+      "image": "https://picsum.photos/id/160/400/400",
+      "category": "baño",
+      "tags": ["impermeable", "baño", "antihongos"]
+    },
+    {
+      "id": 17,
+      "title": "Cortina Blanca Liviana",
+      "description": "Tela ultraligera para ventilación y frescura.",
+      "price": 11200,
+      "stock": 13,
+      "image": "https://picsum.photos/id/170/400/400",
+      "category": "translucidas",
+      "tags": ["ligera", "verano", "ventilación"]
+    },
+    {
+      "id": 18,
+      "title": "Cortina Doble Capa con Forro",
+      "description": "Dos capas para mejor bloqueo y diseño.",
+      "price": 24800,
+      "stock": 5,
+      "image": "https://picsum.photos/id/180/400/400",
+      "category": "dobles",
+      "tags": ["doble capa", "forro"]
+    },
+    {
+      "id": 19,
+      "title": "Cortina Romana Textil",
+      "description": "Estilo plegable con diseño textil moderno.",
+      "price": 19400,
+      "stock": 6,
+      "image": "https://picsum.photos/id/190/400/400",
+      "category": "romanas",
+      "tags": ["plegable", "moderno", "textil"]
+    },
+    {
+      "id": 20,
+      "title": "Cortina Transparente Decorativa",
+      "description": "Solo decoración, muy ligera. No bloquea luz.",
+      "price": 8900,
+      "stock": 14,
+      "image": "https://picsum.photos/id/200/400/400",
+      "category": "decorativas",
+      "tags": ["ligera", "decoración"]
+    }
+  ]
+}
