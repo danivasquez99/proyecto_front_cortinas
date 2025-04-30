@@ -1,5 +1,11 @@
 # Proyecto_Front_costinas
 
+### Instalación y ejecución
+
+La aplicación requiere NodeJS.
+
+- Comando `npm install` en el directorio raíz del proyecto para instalar las dependencias.
+- Comando `npm start` para levantar el servidor en el puerto 3000.
 
 
 ## Getting started
