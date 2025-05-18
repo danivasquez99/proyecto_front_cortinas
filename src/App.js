@@ -5,6 +5,8 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Home from './pages/Home/Home';
 import ProductsPage from './pages/ProductsPage/ProductsPage';
 import ListProduts from './pages/ListProducts/ListProducts';
+import EditProduts from './pages/EditProducts/EditProducts';
+import NewProducts from './pages/NewProducts/NewProducts';
 
 function App() {
   return (
@@ -13,14 +15,15 @@ function App() {
         {/* Ruta raíz va a Home */}
         <Route path="/" element={<Home />} />
 
-       
+
         <Route path="/products" element={<ProductsPage />} />
 
-         {/* Ruta /products va a tu CRUD */}
+        {/* Ruta /products va a CRUD */}
 
         <Route path="/products/list" element={<ListProduts />} />
-      
-     
+        <Route path="/products/edit/:id" element={<EditProduts />} />
+        <Route path="/products/new" element={<NewProducts />} />
+
       </Routes>
     </BrowserRouter>
   );

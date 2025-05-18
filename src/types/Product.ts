@@ -1,10 +1,10 @@
 // src/types/Product.ts**
 export interface Product {
-  id: number;
+  id?: number;
   name: string;
   details: string;
   price: number;
   stock: number;
-  imageUrl: string;
-  entryDate: string; // ISO date
+  imageUrl?: string;
+  entryDate: string;
 }

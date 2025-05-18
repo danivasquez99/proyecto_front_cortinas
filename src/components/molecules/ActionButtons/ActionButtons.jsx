@@ -29,6 +29,8 @@ const ActionButtons = ({ id, type = 'products', onSuccess }) => {
     }
   };
 
+  
+
   const handleEdit = () => navigate(`/${type}/edit/${id}`);
 
   return (

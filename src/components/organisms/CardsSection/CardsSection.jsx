@@ -11,27 +11,30 @@ const CardsSection = ({
   highlighted = false,
 }) => {
   const [page, setPage] = useState(0);
-  const itemsPerPage = 4; // Ajusta según cuántos quieras mostrar visible en pantalla
+  const itemsPerPage = 5; // Máximo visible por página
 
+  // Clases para sección con colores personalizados
   const sectionClasses = classnames("p-4", {
-    "bg-warning bg-opacity-25": highlighted,
+    // si highlight, fondo gris claro con opacidad
+    "bg-highlight": highlighted,
+    "bg-white": !highlighted,
   });
 
-  // Productos visibles en la página actual
+  // Items visibles en la página actual
   const pagedItems = items.slice(page * itemsPerPage, (page + 1) * itemsPerPage);
 
   const hasPrev = page > 0;
   const hasNext = (page + 1) * itemsPerPage < items.length;
 
   return (
-    <section className={sectionClasses}>
+    <section className={sectionClasses} style={{ borderRadius: "8px" }}>
       <TitleHeader title={title} subtitle={subtitle} />
 
       <div className="d-flex align-items-center">
         {/* Botón anterior */}
         {hasPrev ? (
           <button
-            className="btn btn-outline-primary me-2"
+            className="btn btn-outline-custom me-2"
             onClick={() => setPage(page - 1)}
             aria-label="Anterior"
           >
@@ -41,25 +44,42 @@ const CardsSection = ({
           <div style={{ width: "40px", marginRight: "0.5rem" }} />
         )}
 
-        <div className="d-flex flex-wrap gap-3 flex-grow-1">
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "center",
+            flexWrap: "nowrap",
+            gap: "1rem",
+            flexGrow: 1,
+            overflowX: "auto", // si quieres scroll horizontal cuando no quepan
+          }}
+        >
           {pagedItems.map((item) => (
-            <ProductCard
+            <div
               key={item.id}
-              id={item.id}
-              name={item.name}
-              details={item.details}
-              price={item.price}
-              stock={item.stock}
-              imageUrl={item.imageUrl}
-              entryDate={item.entryDate}
-            />
+              style={{
+                flex: "0 0 auto",
+                width: "18%", // ancho flexible para 5 cartas max
+                minWidth: "150px", // para responsividad mínima
+              }}
+            >
+              <ProductCard
+                id={item.id.toString()}
+                name={item.name}
+                details={item.details}
+                price={item.price}
+                stock={item.stock}
+                imageUrl={item.imageUrl}
+                entryDate={item.entryDate}
+              />
+            </div>
           ))}
         </div>
 
         {/* Botón siguiente */}
         {hasNext ? (
           <button
-            className="btn btn-outline-primary ms-2"
+            className="btn btn-outline-custom ms-2"
             onClick={() => setPage(page + 1)}
             aria-label="Siguiente"
           >
@@ -69,6 +89,8 @@ const CardsSection = ({
           <div style={{ width: "40px", marginLeft: "0.5rem" }} />
         )}
       </div>
+
+      {/* Aquí puedes agregar paginación más adelante si quieres */}
     </section>
   );
 };

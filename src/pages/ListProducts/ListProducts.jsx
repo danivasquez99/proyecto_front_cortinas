@@ -10,31 +10,33 @@ import './style.css';
 
 const ListProducts = () => {
   const [products, setProducts] = useState([]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [filteredProducts, setFilteredProducts] = useState([]);
   const [page, setPage] = useState(0);
-  const itemsPerPage = 5; // Puedes cambiar este valor
+  const itemsPerPage = 5;
   const navigate = useNavigate();
 
   const loadProducts = async () => {
     const result = await fetchProducts();
     setProducts(result);
+    setFilteredProducts(result); // Al inicio, todos los productos
   };
 
   useEffect(() => {
     loadProducts();
   }, []);
 
-  // Calcular los productos que se muestran en la página actual
-  const pagedProducts = products.slice(page * itemsPerPage, (page + 1) * itemsPerPage);
+  const handleSearch = () => {
+    const filtered = products.filter(p =>
+      p.name.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+    setFilteredProducts(filtered);
+    setPage(0);
+  };
 
-  const columns = [
-    '#',
-    'Nombre',
-    'Detalles',
-    'Precio',
-    'Stock',
-    'Fecha de Entrada',
-    'Acciones'
-  ];
+  const pagedProducts = filteredProducts.slice(page * itemsPerPage, (page + 1) * itemsPerPage);
+
+  const columns = ['#', 'Nombre', 'Detalles', 'Precio', 'Stock', 'Fecha de Entrada', 'Acciones'];
 
   const data = pagedProducts.map((product, index) => [
     page * itemsPerPage + index + 1,
@@ -53,47 +55,52 @@ const ListProducts = () => {
     />
   ]);
 
-  // Control de navegación de páginas
   const hasPrev = page > 0;
-  const hasNext = (page + 1) * itemsPerPage < products.length;
+  const hasNext = (page + 1) * itemsPerPage < filteredProducts.length;
 
   return (
     <DefaultLayout>
       <div className="container py-4">
-        <div className="d-flex align-items-center justify-content-between mb-3">
+        <div className="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
           <h1 className="h3 m-0">Lista de Productos</h1>
-          <button
-            type="button"
-            className="btn btn-primary"
-            onClick={() => navigate('/products/new')}
-          >
-            <i className="bi bi-plus-lg me-2" /> 
-            Agregar Producto
-          </button>
+
+          <div className="d-flex gap-2">
+            <input
+              type="text"
+              className="form-control"
+              placeholder="Buscar producto..."
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+            <button className="btn btn-secondary" onClick={handleSearch}>
+              Buscar
+            </button>
+            <button
+              type="button"
+              className="btn btn-primary px-4"
+              style={{ minWidth: '200px' }}
+              onClick={() => navigate('/products/new')}
+            >
+              <i className="bi bi-plus-lg me-2" />
+              Agregar Producto
+            </button>
+          </div>
         </div>
 
         <Table columns={columns} data={data} />
 
         <div className="d-flex justify-content-between align-items-center mt-3">
-          {/* Botón Anterior */}
           {hasPrev ? (
             <button className="btn btn-outline-primary" onClick={() => setPage(page - 1)}>
               &larr; Anterior
             </button>
-          ) : (
-            <div />
-          )}
-
-          <span>Página {page + 1} de {Math.ceil(products.length / itemsPerPage)}</span>
-
-          {/* Botón Siguiente */}
+          ) : <div />}
+          <span>Página {page + 1} de {Math.ceil(filteredProducts.length / itemsPerPage)}</span>
           {hasNext ? (
             <button className="btn btn-outline-primary" onClick={() => setPage(page + 1)}>
               Siguiente &rarr;
             </button>
-          ) : (
-            <div />
-          )}
+          ) : <div />}
         </div>
       </div>
     </DefaultLayout>

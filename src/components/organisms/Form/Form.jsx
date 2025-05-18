@@ -1,8 +1,7 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
 import Label from '../../atoms/Label/Label'; 
-import Input from '../../atoms/Input/Input'; 
-import Button from '../../atoms/Button/Button';
+
 
 const Form = ({
   fields,

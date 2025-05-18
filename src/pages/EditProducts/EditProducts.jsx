@@ -4,9 +4,9 @@ import { useParams, useNavigate } from 'react-router-dom';
 import DefaultLayout from '../../components/templates/DefaultLayout';
 import Title from '../../components/atoms/Title/Title';
 import Text from '../../components/atoms/Text/Text';
-import Text from '../../components/molecules/IconSpec/IconSpec';
+import IconSpec from '../../components/molecules/IconSpec/IconSpec';
 import Form from '../../components/organisms/Form/Form';
-import { fetchProductById, updateProductById } from '../../services/editProductService';
+import { fetchProductById, updateProductById } from './editProductService';
 import './style.css';
 
 const EditProducts = () => {
@@ -21,7 +21,6 @@ const EditProducts = () => {
   });
   const [loading, setLoading] = useState(true);
 
-  // Define fields for the generic form
   const fields = [
     { name: 'name', label: 'Nombre', type: 'text', placeholder: 'Nombre del producto' },
     { name: 'details', label: 'Detalles', type: 'textarea', placeholder: 'Descripción del producto' },
@@ -56,13 +55,13 @@ const EditProducts = () => {
         stock: parseInt(data.stock, 10),
         entryDate: data.entryDate
       });
-      navigate('/products');
+      navigate('/products/list');
     } catch (error) {
       console.error('Error actualizando producto:', error);
     }
   };
 
-  const handleCancel = () => navigate('/products');
+  const handleCancel = () => navigate('/products/list');
 
   if (loading) {
     return (
@@ -74,15 +73,17 @@ const EditProducts = () => {
 
   return (
     <DefaultLayout>
-      <Title level="h1" text="Editar Producto" />
-      <Form
-        fields={fields}
-        initialData={initialData}
-        onSubmit={handleSubmit}
-        onCancel={handleCancel}
-        submitText="Actualizar"
-        cancelText="Cancelar"
-      />
+      <div className="container mt-4">
+        <Title level="h1" text="Editar Producto" />
+        <Form
+          fields={fields}
+          initialData={initialData}
+          onSubmit={handleSubmit}
+          onCancel={handleCancel}
+          submitText="Actualizar"
+          cancelText="Cancelar"
+        />
+      </div>
     </DefaultLayout>
   );
 };
