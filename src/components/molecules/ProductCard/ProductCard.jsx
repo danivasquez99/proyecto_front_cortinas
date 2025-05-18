@@ -1,12 +1,9 @@
 // File: src/components/molecules/ProductCard/ProductCard.jsx
 import Title from "../../atoms/Title/Title";
 import Text from "../../atoms/Text/Text";
-import IconSpec from "../IconSpec/IconSpec";
 import Image from "../../atoms/Image/Image";
-import './style.css';
 import PropTypes from 'prop-types';
 import {
-  getCardClassNames,
   formatPrice,
   formatDate,
   getProductLink, // ← nuevo
@@ -14,38 +11,40 @@ import {
 
 
 const ProductCard = ({ id, name, details, price, stock, imageUrl, entryDate }) => {
-  const cardClassNames = getCardClassNames();
-  const iconSize = '15px';
-  const productUrl = getProductLink(id); // genera la URL
+  const productUrl = getProductLink(id);
 
-   return (
-    <article className={`product-card ${cardClassNames}`}>
+  return (
+    <article className="card" style={{ width: '18rem' }}>
       <a href={productUrl}>
-        <Image source={imageUrl} altText={`Imagen de ${name}`} />
+        <Image source={imageUrl} altText={`Imagen de ${name}`} className="card-img-top" />
       </a>
-
-      <div className="details">
-        <Title level="h3" text={name} />
-        <Text text={details} />
-        <footer>
-          <IconSpec icon="stock" size={iconSize}>
-            {stock} unidades
-          </IconSpec>
-          <IconSpec icon="colon" size={iconSize}>
-            {formatPrice(price)}
-          </IconSpec>
-          {entryDate && (
-            <IconSpec icon="calendar" size={iconSize}>
-              Ingresado el {formatDate(entryDate)}
-            </IconSpec>
-          )}
-        </footer>
+      <div className="card-body">
+        <Title level="h5" text={name} className="card-title" />
+        <Text text={details} className="card-text" />
+      </div>
+      <div className="card-footer">
+        <small className="text-muted">
+          <i className="fa fa-boxes me-2" aria-hidden="true"></i> {stock} unidades
+        </small>
+        <br />
+        <small className="text-muted">
+          <i className="fa fa-dollar-sign me-2" aria-hidden="true"></i> {formatPrice(price)}
+        </small>
+        {entryDate && (
+          <>
+            <br />
+            <small className="text-muted">
+              <i className="fa fa-calendar-alt me-2" aria-hidden="true"></i> Ingresado el {formatDate(entryDate)}
+            </small>
+          </>
+        )}
       </div>
     </article>
   );
 };
 
 ProductCard.propTypes = {
+  id: PropTypes.string.isRequired,
   name: PropTypes.string.isRequired,
   details: PropTypes.string.isRequired,
   price: PropTypes.number.isRequired,

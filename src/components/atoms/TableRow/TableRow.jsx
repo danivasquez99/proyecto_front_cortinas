@@ -1,6 +1,8 @@
+import './style.css';
+
 const TableRow = ({ children }) => {
   return (
-    <tr className="tableRow">
+    <tr className="table-row">
       {children}
     </tr>
   );

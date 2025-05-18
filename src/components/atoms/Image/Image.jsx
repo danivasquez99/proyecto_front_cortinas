@@ -1,4 +1,3 @@
-// File: src/components/atoms/Image/Image.jsx
 import { useState } from 'react';
 import './style.css';
 
@@ -11,7 +10,7 @@ const Image = ({ source, altText }) => {
 
   return (
     <img
-      className="image-atom"
+      className="app-image"
       src={imageSrc}
       alt={altText || 'Imagen no disponible'}
       onError={() => setHasError(true)}

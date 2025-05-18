@@ -1,5 +1,5 @@
-import './style.css'
+import './style.css';
 
-const Separator = () => <hr />
+const Separator = () => <hr className="atom-separator" />;
 
-export default Separator
+export default Separator;

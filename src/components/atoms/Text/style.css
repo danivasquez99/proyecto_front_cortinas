@@ -1,3 +1,6 @@
-p {
-    font-size: .8em;
+.atom-text {
+  font-size: 0.8em;
+  color: #333;
+  line-height: 1.4;
+  margin: 0.5rem 0;
 }

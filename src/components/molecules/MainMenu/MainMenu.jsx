@@ -1,6 +1,5 @@
 // src/components/MainMenu/MainMenu.jsx
 import React, { useState } from 'react';
-import IconSpec from '../IconSpec/IconSpec';
 import Link from '../../atoms/Link/Link';
 import { userName, menuSections } from './menuLogic';
 import './style.css';
@@ -17,26 +16,21 @@ const MainMenu = () => {
           aria-label="Abrir menú"
           onClick={toggleMenu}
         >
-          <span className="specification">
-            <IconSpec icon="menu" size="24px" />
-          </span>
+          <i className="fas fa-bars fa-lg"></i>
         </button>
       )}
 
-      <nav className={`sidebar-menu ${isOpen ? 'open' : ''}`}>        
+      <nav className={`sidebar-menu ${isOpen ? 'open' : ''}`}>
         {isOpen && (
           <button
             className="exit-toggle"
             aria-label="Cerrar menú"
             onClick={toggleMenu}
           >
-            <span className="specification">
-              <IconSpec icon="exitIcon" size="24px" />
-            </span>
+            <i className="fas fa-times fa-lg"></i>
           </button>
         )}
 
-        {/* Saludo */}
         <div className="menu-header">
           <h3>Hola,</h3>
           <p className="username-text">{userName}</p>
@@ -44,7 +38,6 @@ const MainMenu = () => {
 
         <hr />
 
-        {/* Secciones dinámicas */}
         {menuSections.map(({ title, items }) => (
           <div key={title} className="menu-section">
             <h3>{title}</h3>
@@ -52,7 +45,12 @@ const MainMenu = () => {
               {items.map(({ label, to, external }) => (
                 <li key={label}>
                   {external ? (
-                    <a href={to} target="_blank" rel="noopener noreferrer" onClick={toggleMenu}>
+                    <a
+                      href={to}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={toggleMenu}
+                    >
                       {label}
                     </a>
                   ) : (

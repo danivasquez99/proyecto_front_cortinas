@@ -19,6 +19,7 @@ function App() {
          {/* Ruta /products va a tu CRUD */}
 
         <Route path="/products/list" element={<ListProduts />} />
+      
      
       </Routes>
     </BrowserRouter>

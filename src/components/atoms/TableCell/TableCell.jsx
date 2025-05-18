@@ -1,7 +1,9 @@
+import './style.css';
+
 const TableCell = ({ type = 'data', children }) => {
   const Tag = type === 'header' ? 'th' : 'td';
   return (
-    <Tag className={`tableCell ${type}`}>
+    <Tag className={`table-cell ${type}`}>
       {children}
     </Tag>
   );

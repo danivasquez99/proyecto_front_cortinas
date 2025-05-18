@@ -1,22 +1,29 @@
- /* src/components/atoms/Label/style.css*/ 
-.atom-label {
-  display: block;
-  margin-bottom: 0.25rem;
-  font-size: 0.875rem; /* 14px */
-  font-weight: 600;
-  color: #333;
-}
+ /* src/components/atoms/Label/style.css*/
+ .atom-label {
+   display: block;
+   margin-bottom: 0.25rem;
+   font-size: 0.875rem;
+   /* 14px */
+   font-weight: 600;
+   color: #333;
+ }
 
-/* Variants */
-.atom-label.secondary {
-  color: #555;
-  font-weight: 500;
-}
+ /* Variants */
+ .atom-label.secondary {
+   color: #555;
+   font-weight: 500;
+ }
 
-.atom-label.small {
-  font-size: 0.75rem; /* 12px */
-}
+ .atom-label.small {
+   font-size: 0.75rem;
+   /* 12px */
+ }
 
-.atom-label.large {
-  font-size: 1rem; /* 16px */
-}
+ .atom-label.large {
+   font-size: 1rem;
+   /* 16px */
+ }
+
+ .atom-label {
+   color: var(--label-color, #333);
+ }

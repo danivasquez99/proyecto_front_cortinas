@@ -4,7 +4,7 @@
   border: none;
   cursor: pointer;
   padding: 12px;
-  position: fixed;
+  position: relative;
   top: 15px;
   left: 15px;
   z-index: 1002;

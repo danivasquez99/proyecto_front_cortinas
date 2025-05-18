@@ -1,39 +1,77 @@
-import { loadLuminaScript } from '../../../utils/lumina'; 
+import { loadLuminaScript } from '../../../utils/lumina';
+declare function msg(options: any): void;
 
-declare function msg(options: any): void;  // para evitar errores TS
+declare global {
+  interface Window {
+    _luminaConfirmResolve?: (ans: boolean) => void;
+  }
+}
 
-const API_URL = 'http://localhost:8080/api/products'; 
+const API_URL = 'http://localhost:8080/api/products';
 
 /**
- * Elimina un producto dado su ID.
+ * Muestra un confirm Lumina y espera la respuesta del usuario.
+ */
+const confirmLumina = (title: string, text: string): Promise<boolean> => {
+  return new Promise(async (resolve) => {
+    await loadLuminaScript();
+
+    // Guardamos la función resolve en window para que Lumina la invoque
+    window._luminaConfirmResolve = (ans: boolean) => {
+      resolve(ans);
+      delete window._luminaConfirmResolve;
+    };
+
+    msg({
+      theme: 'info',
+      title,
+      text,
+      duration: null,         // no cierra solo
+      confirmBTN: true,
+      confirmTXT: 'Sí',
+      confirmCLICK: 'window._luminaConfirmResolve(true)',
+      cancelBTN: true,
+      cancelTXT: 'No',
+      cancelCLICK: 'window._luminaConfirmResolve(false)',
+      position: 'center',
+    });
+  });
+};
+/**
+ * Elimina un producto dado su ID, obteniendo nombre primero, y mostrando confirmación.
  * @param id ID del producto
- * @returns Promesa con el resultado de la operación
  */
 export const deleteProductById = async (id: number): Promise<void> => {
   try {
-    const response = await fetch(`${API_URL}/${id}`, {
-      method: 'DELETE',
-    });
+    // Obtener detalles del producto
+    const resGet = await fetch(`${API_URL}/${id}`);
 
-    if (!response.ok) {
-      throw new Error(`Error al eliminar el producto: ${response.status}`);
+    if (!resGet.ok) {
+      throw new Error(`No se encontró el producto (status ${resGet.status})`);
     }
 
-    console.log(`Producto con ID ${id} eliminado exitosamente`);
+    const product = await resGet.json() as { name: string };
+    const name = product.name;
 
-    // Cargar lumina y mostrar alerta de éxito
+    // Confirmación usando nombre
+    const confirmed = await confirmLumina(
+      'Confirmar eliminación',
+      `¿Está seguro que desea eliminar el producto "${name}"?`
+    );
+    if (!confirmed) return;
+
+    // Eliminar producto
+    const resDel = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+    if (!resDel.ok) throw new Error(`Error al eliminar (status ${resDel.status})`);
+
     await loadLuminaScript();
     msg({
       theme: 'success',
       title: '¡Éxito!',
-      text: `Producto con ID ${id} eliminado correctamente.`,
+      text: `El producto "${name}" ha sido eliminado correctamente.`,
       duration: 3000,
     });
-
   } catch (error) {
-    console.error('Error eliminando el producto:', error);
-
-    // Cargar lumina y mostrar alerta de error
     await loadLuminaScript();
     msg({
       theme: 'error',
@@ -41,7 +79,6 @@ export const deleteProductById = async (id: number): Promise<void> => {
       text: `No se pudo eliminar el producto: ${error}`,
       duration: 4000,
     });
-
     throw error;
   }
 };

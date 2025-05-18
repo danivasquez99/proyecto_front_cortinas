@@ -1,5 +1,4 @@
-/* File: src/components/atoms/Image/style.css */
-.image-atom {
+.app-image {
   width: 200px;
   height: 200px;
   object-fit: cover;
@@ -10,7 +9,8 @@
   display: block;
   margin: 0 auto;
 }
-.image-atom:hover {
+
+.app-image:hover {
   transform: translateY(-4px);
   box-shadow: 0 4px 12px rgba(0,0,0,0.2);
 }

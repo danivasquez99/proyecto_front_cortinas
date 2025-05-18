@@ -3,8 +3,6 @@ import CardsSection from "../../components/organisms/CardsSection/CardsSection"
 import { useEffect, useState } from "react"
 import productData from '../../Pruebas_data/products.json';
 
-import './style.css'
-
 const Home = () => {
 
   const [products, setProducts] = useState([])

@@ -4,7 +4,7 @@ import Icon from '../Icon/Icon';
 import './style.css';
 
 const Button = ({ variant = 'light', text, icon, onClick, children }) => {
-  const buttonClasses = classnames('button', {
+  const buttonClasses = classnames('my-button', {
     dark: variant === 'dark',
     light: variant === 'light',
     warning: variant === 'warn',

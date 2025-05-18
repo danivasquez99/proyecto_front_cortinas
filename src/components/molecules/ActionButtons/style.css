@@ -1,4 +1,36 @@
+/* src/components/molecules/ActionButtons/style.css */
+
 .action-buttons {
   display: flex;
   gap: 0.5rem;
+}
+
+/* Evitamos conflictos con botones de Bootstrap */
+.action-buttons button {
+  all: unset;
+  padding: 6px 10px;
+  border: none;
+  cursor: pointer;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.3s ease;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.action-buttons button:hover {
+  opacity: 0.8;
+}
+
+/* Estilos personalizados seguros ante Bootstrap */
+.action-buttons .btn-light-custom {
+  background-color: #e4e4e4 !important;
+  color: #000 !important;
+}
+
+.action-buttons .btn-warn-custom {
+  background-color: #ffe2a3 !important;
+  color: #000 !important;
 }
