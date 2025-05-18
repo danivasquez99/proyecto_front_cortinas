@@ -1,8 +1,8 @@
-.specification {
-    padding: 10px;
-}
 
-.specification svg {
-    width: 10px;
-    margin-right: 5px
+.specification {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem; /* Espacio entre ícono y texto */
+  font-size: 1rem;
+  color: #333;
 }

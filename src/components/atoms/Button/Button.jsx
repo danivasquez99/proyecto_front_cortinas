@@ -1,22 +1,22 @@
-import classnames from "classnames"
-import Icon from '../Icon/Icon'
-import './style.css'
+// src/components/atoms/Button/Button.jsx
+import classnames from 'classnames';
+import Icon from '../Icon/Icon';
+import './style.css';
 
-const Button = ({ variant, text, icon }) => {
-
+const Button = ({ variant = 'light', text, icon, onClick, children }) => {
   const buttonClasses = classnames('button', {
     dark: variant === 'dark',
     light: variant === 'light',
     warning: variant === 'warn',
     hasIcon: icon
-  })
+  });
 
   return (
-    <button className={buttonClasses}>
+    <button className={buttonClasses} onClick={onClick}>
       {icon && <Icon type={icon} />}
-      {text}
+      {text || children}
     </button>
-  )
-}
+  );
+};
 
-export default Button
+export default Button;

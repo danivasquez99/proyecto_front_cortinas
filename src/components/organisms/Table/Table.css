@@ -1,0 +1,27 @@
+.tableContainer {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1rem 0;
+}
+
+.customTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+}
+
+.customTable th,
+.customTable td {
+  padding: 0.75rem 1rem;
+  border: 1px solid #ddd;
+  text-align: left;
+  font-size: 0.875rem;
+}
+
+.customTable thead {
+  background-color: #f4f4f4;
+}
+
+.customTable tbody tr:nth-child(even) {
+  background-color: #fafafa;
+}

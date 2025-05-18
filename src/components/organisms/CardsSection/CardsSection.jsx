@@ -19,7 +19,18 @@ const CardsSection = ({
         <section className={cardsSliderClassnames}>
             <TitleHeader title={title} subtitle={subtitle} />
             <div className="slider">
-                {items.map((item, idx) => <ProductCard key={idx} {...item} />)}
+                {items.map((item) => (
+                    <ProductCard
+                        key={item.id}
+                        id={item.id} 
+                        name={item.name}
+                        details={item.details}
+                        price={item.price}
+                        stock={item.stock}
+                        imageUrl={item.imageUrl}
+                        entryDate={item.entryDate}
+                    />
+                ))}
             </div>
         </section>
     )

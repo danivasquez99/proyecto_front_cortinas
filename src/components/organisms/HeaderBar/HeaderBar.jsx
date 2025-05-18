@@ -1,10 +1,10 @@
 import classnames from 'classnames';
-import Icon from '../../atoms/Icon/Icon';
+import MainMenu from '../../molecules/MainMenu/MainMenu'; 
 import SearchBar from '../../molecules/SearchBar/SearchBar';
 import './style.css';
 
 const HeaderBar = ({ variant = 'light', search }) => {
-
+  const iconSize = '20px';
     const headerClasses = classnames('headerBar', {
         dark: variant === 'dark',
         light: variant === 'light',
@@ -13,7 +13,7 @@ const HeaderBar = ({ variant = 'light', search }) => {
 
     return (
         <header className={headerClasses}>
-            <Icon type="menu" />
+            <MainMenu />
             {search && <SearchBar />}
         </header>
     );

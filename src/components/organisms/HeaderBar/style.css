@@ -8,3 +8,6 @@
 .headerBar svg {
     width: 40px;
 }
+.headerBar > .searchBar {
+  margin-left: auto;
+}

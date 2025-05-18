@@ -31,7 +31,22 @@
 
 .card footer {
     display: flex;
-    justify-content: space-between;
-    font-size: .8em;
-    border-top: 1px solid #ccc;
+    flex-direction: column; /* Opcional: si quieres que los ítems se apilen */
+    gap: 4px;               /* Espacio entre ítems */
+    font-size: 0.75em;      /* Más pequeño que .8em */
+    border-top: 2px solid #ccc;
+    font-family: 'Inter', 'Segoe UI', 'Roboto', sans-serif; /* Moderna y legible */
+    color: #333;            /* Gris oscuro para buen contraste */
+    margin-top: 10px;
+    line-height: 1.4;
+    padding-top: 10px;
 }
+
+/* Forzar inline-flex sólo dentro del footer de ProductCard */
+.product-card .details footer .specification {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 0.25rem !important;
+  line-height: 1 !important;
+}
+
