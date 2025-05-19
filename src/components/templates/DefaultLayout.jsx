@@ -8,7 +8,8 @@ const DefaultLayout = ({ children }) => {
     <>
       <NavbarServicios search />
       {children}
-      <FooterBar fixed />
+      <FooterBar />
+
     </>
   )
 }

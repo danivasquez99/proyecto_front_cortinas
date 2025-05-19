@@ -1,17 +1,13 @@
-
-import classnames from 'classnames';
-import Text from '../../atoms/Text/Text';
 import PropTypes from 'prop-types';
+import './style.css'; // Asegurate de tener este archivo
 
 const FooterBar = ({ fixed }) => {
   const currentYear = new Date().getFullYear();
-  const footerClasses = classnames('bg-light border-top shadow-sm text-center py-3', {
-    'fixed-bottom': fixed,
-  });
+  const footerClassName = fixed ? 'footerBar fixed' : 'footerBar';
 
   return (
-    <footer className={footerClasses}>
-      <Text text={`Todos los derechos reservados © ${currentYear} Creado por TonyML`} className="text-muted small m-0" />
+    <footer className={footerClassName}>
+      <p>Todos los derechos reservados © {currentYear} | Creado por Angel, Tony, Daniel y Josias</p>
     </footer>
   );
 };
@@ -21,4 +17,3 @@ FooterBar.propTypes = {
 };
 
 export default FooterBar;
-// FooterBar.jsx

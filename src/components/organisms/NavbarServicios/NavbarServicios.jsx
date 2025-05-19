@@ -14,7 +14,9 @@ const NavbarServicios = () => {
       </div>
       <div className="navbar-links">
         <a href="/">Inicio</a>
+        <a href="/info">Sobre Nosotros</a>
         <a href="/services">Servicios</a>
+        <a href="/products">Productos</a>
       </div>
     </nav>
   );
