@@ -1,0 +1,4 @@
+/* src/pages/ProductsPage/style.css */
+.products-page { padding: 1rem; }
+.form-section { display:flex; flex-wrap:wrap; gap:1rem; margin-bottom:2rem; }
+.cards-section { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:1.5rem; }

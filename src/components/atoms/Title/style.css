@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 h1,
 h2,
 h3 {
@@ -9,3 +10,22 @@ h3 {
 h3 {
     font-size: 1em;
 }
+=======
+.atom-title {
+  text-transform: uppercase;
+  margin: 10px 0;
+  font-weight: 200;
+}
+
+.atom-title.h1 {
+  font-size: 2em;
+}
+
+.atom-title.h2 {
+  font-size: 1.5em;
+}
+
+.atom-title.h3 {
+  font-size: 1em;
+}
+>>>>>>> dev

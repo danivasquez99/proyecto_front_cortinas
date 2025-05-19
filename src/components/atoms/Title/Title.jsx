@@ -1,6 +1,7 @@
 import './style.css'
 
 const Title = ({ level, text }) => {
+<<<<<<< HEAD
     return (
         <>
             {level === 'h1' && <h1>{text}</h1>}
@@ -11,3 +12,10 @@ const Title = ({ level, text }) => {
 }
 
 export default Title
+=======
+  const Tag = level || 'h2'; // fallback por si no se define
+  return <Tag className={`atom-title ${level}`}>{text}</Tag>;
+};
+
+export default Title;
+>>>>>>> dev

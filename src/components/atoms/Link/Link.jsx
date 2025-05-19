@@ -1,5 +1,9 @@
 import React from 'react';
 import PropTypes from 'prop-types';
+<<<<<<< HEAD
+=======
+import './style.css';
+>>>>>>> dev
 
 const Link = ({ to, children }) => (
   <a href={to} className="link">
