@@ -18,7 +18,7 @@ const Home = () => {
     <DefaultLayout>
       {/* ✅ Botón agregado solo en esta página */}
       <div style={{ padding: '1rem', display: 'flex', justifyContent: 'flex-end' }}>
-        <Link to="/servicios">
+        <Link to="/services">
           <Button text="Servicios" variant="light" />
         </Link>
       </div>
