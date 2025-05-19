@@ -11,19 +11,11 @@
 }
 
 .footerBar.fixed {
-<<<<<<< HEAD
-    position: relative;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    z-index: 1000;
-=======
     position: fixed;
     bottom: 0;
     left: 0;
     width: 100%;
     z-index: 100;
->>>>>>> dev
 }
 
 .footerBar p {

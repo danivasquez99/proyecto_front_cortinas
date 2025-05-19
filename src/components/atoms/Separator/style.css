@@ -1,12 +1,7 @@
-<<<<<<< HEAD
-hr {
-    opacity: .8;
-}
-=======
+
 .atom-separator {
   opacity: 0.8;
   border: none;
   border-top: 1px solid #ccc;
   margin: 1rem 0;
 }
->>>>>>> dev

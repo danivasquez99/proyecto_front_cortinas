@@ -1,28 +1,4 @@
-<<<<<<< HEAD
-import { ReactComponent as Search } from './search.svg'
-import { ReactComponent as Heart } from './heart.svg'
-import { ReactComponent as ArrowRight } from './arrowRight.svg'
-import { ReactComponent as Info } from './info.svg'
-import { ReactComponent as Flag } from './flag.svg'
-import { ReactComponent as Logo } from './logo.svg'
-import { ReactComponent as Menu } from './menu.svg'
 
-const Icon = ({ type }) => {
-    return (
-        <>
-            {type === 'search' && <Search />}
-            {type === 'heart' && <Heart />}
-            {type === 'arrowRight' && <ArrowRight />}
-            {type === 'info' && <Info />}
-            {type === 'flag' && <Flag />}
-            {type === 'logo' && <Logo />}
-            {type === 'menu' && <Menu />}
-        </>
-    )
-}
-
-export default Icon
-=======
 // Icon.jsx
 import './iconStyle.css';
 
@@ -70,4 +46,3 @@ const Icon = ({ type, size = '24px' }) => {
 };
 
 export default Icon;
->>>>>>> dev

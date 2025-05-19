@@ -1,8 +1,4 @@
-<<<<<<< HEAD
-const Image = ({ source, altText }) => <img src={source} alt={altText} />
 
-export default Image
-=======
 import { useState } from 'react';
 import './style.css';
 
@@ -24,4 +20,3 @@ const Image = ({ source, altText }) => {
 };
 
 export default Image;
->>>>>>> dev

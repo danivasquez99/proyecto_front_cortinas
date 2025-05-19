@@ -31,12 +31,6 @@
 
 .card footer {
     display: flex;
-<<<<<<< HEAD
-    justify-content: space-between;
-    font-size: .8em;
-    border-top: 1px solid #ccc;
-}
-=======
     flex-direction: column; /* Opcional: si quieres que los ítems se apilen */
     gap: 4px;               /* Espacio entre ítems */
     font-size: 0.75em;      /* Más pequeño que .8em */
@@ -56,4 +50,3 @@
   line-height: 1 !important;
 }
 
->>>>>>> dev

@@ -1,39 +1,4 @@
-<<<<<<< HEAD
-import classnames from "classnames"
-import ProductCard from "./../../molecules/ProductCard/ProductCard"
-import TitleHeader from "../TitleHeader/TitleHeader"
-import './style.css'
-import PropTypes from 'prop-types'
 
-const CardsSection = ({
-    title,
-    subtitle,
-    items = [],
-    highlighted = false
-}) => {
-
-    const cardsSliderClassnames = classnames('cards-slider', {
-        special: highlighted
-    })
-
-    return (
-        <section className={cardsSliderClassnames}>
-            <TitleHeader title={title} subtitle={subtitle} />
-            <div className="slider">
-                {items.map((item, idx) => <ProductCard key={idx} {...item} />)}
-            </div>
-        </section>
-    )
-}
-CardsSection.propTypes = {
-    title: PropTypes.string.isRequired,
-    subtitle: PropTypes.string,
-    items: PropTypes.array,
-    highlighted: PropTypes.bool
-}
-
-export default CardsSection
-=======
 import React, { useState } from "react";
 import classnames from "classnames";
 import ProductCard from "./../../molecules/ProductCard/ProductCard";
@@ -139,4 +104,3 @@ CardsSection.propTypes = {
 };
 
 export default CardsSection;
->>>>>>> dev
