@@ -1,3 +1,4 @@
+
 import './style.css';
 
 const Separator = () => <hr className="atom-separator" />;
