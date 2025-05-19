@@ -5,6 +5,7 @@ import QuotationPage from './pages/Home/services/QuotationPage';
 import MaintenancePage from './pages/Home/services/MaintenancePage';
 import CarpetingPage from './pages/Home/services/CarpetingPage';
 import InteriorDesignPage from './pages/Home/services/InteriorDesignPage';
+import AdminServicesPage from './pages/Home/services/AdminServicesPage';
 
 function App() {
   return (
@@ -16,6 +17,8 @@ function App() {
         <Route path="/services/maintenance" element={<MaintenancePage />} />
         <Route path="/services/carpeting" element={<CarpetingPage />} />
         <Route path="/services/interior-design" element={<InteriorDesignPage />} />
+        <Route path="/services/admin" element={<AdminServicesPage />} />
+
       </Routes>
     </BrowserRouter>
   );

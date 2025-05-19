@@ -1,6 +1,8 @@
 import React from "react";
 import NavbarServicios from "../../../components/organisms/NavbarServicios/NavbarServicios";
-import "./CarpetingPage.css";
+import FooterBar from "../../../components/organisms/FooterBar/FooterBar";
+import Button from "../../../components/atoms/Button/Button";
+import "./stylesServices.css";
 
 const CarpetingPage = () => {
   const galleryImages = [
@@ -15,28 +17,37 @@ const CarpetingPage = () => {
   return (
     <>
       <NavbarServicios />
-      <div className="carpet-container">
-        <div className="carpet-header">
+      <div className="service-container">
+        <div className="service-header">
           <img
             src="https://i.ibb.co/XZkGbpXf/Alfombras-Interiores.jpg"
             alt="Alfombrados"
-            className="carpet-icon"
+            className="service-icon"
           />
-          <h1 className="carpet-title">Alfombrados</h1>
+          <h1 className="service-title">Alfombrados</h1>
+          <a
+            href="https://wa.me/50686714763"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ textDecoration: "none", marginLeft: "auto" }}
+          >
+            <Button text="Agendar cita" variant="dark" />
+          </a>
         </div>
 
-        <p className="carpet-description">
+        <p className="service-description">
           Nuestro servicio de alfombrado incluye la instalación profesional de alfombras completas en hogares y oficinas, así como su mantenimiento preventivo. <br /><br />
           Garantizamos un acabado estético y duradero que transforma tus espacios en áreas acogedoras y elegantes. Usamos materiales de alta calidad y herramientas especializadas para asegurar una colocación impecable.
         </p>
 
-        <h3 className="carpet-gallery-title">Galería de trabajos realizados</h3>
-        <div className="carpet-gallery">
+        <h3 className="service-gallery-title">Galería de trabajos realizados</h3>
+        <div className="service-gallery">
           {galleryImages.map((src, i) => (
-            <img key={i} src={src} alt={`Alfombra ${i + 1}`} className="carpet-gallery-img" />
+            <img key={i} src={src} alt={`Alfombra ${i + 1}`} className="service-gallery-img" />
           ))}
         </div>
       </div>
+      <FooterBar />
     </>
   );
 };
