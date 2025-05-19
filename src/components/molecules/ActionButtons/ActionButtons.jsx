@@ -1,14 +1,6 @@
-// src/components/molecules/ActionButtons/ActionButtons.jsx
 import { useNavigate } from 'react-router-dom';
-
-// Importaciones específicas por tipo (descomenta según necesidad)
-import { deleteProductById } from './productApi';
-// import { deleteUserById } from './userApi';
-// import { deleteOrderById } from './orderApi';
-// import { deletePromotionById } from './promotionApi';
-// import { deleteQuotationById } from './quotationApi';
-// import { deleteRaffleById } from './raffleApi';
-// import { deleteServiceById } from './serviceApi';
+// Importa el servicio, no el API “local”
+import { deleteProduct, /* updateProduct, createProduct, getProductById */ } from '../../../services/productService';
 
 const ActionButtons = ({ id, type = 'products', onSuccess }) => {
   const navigate = useNavigate();
@@ -17,7 +9,7 @@ const ActionButtons = ({ id, type = 'products', onSuccess }) => {
     try {
       switch (type) {
         case 'products':
-          await deleteProductById(id);
+          await deleteProduct(id);
           break;
         default:
           console.warn(`Tipo no soportado: ${type}`);
@@ -29,9 +21,11 @@ const ActionButtons = ({ id, type = 'products', onSuccess }) => {
     }
   };
 
-  
-
-  const handleEdit = () => navigate(`/${type}/edit/${id}`);
+  const handleEdit = () => {
+    // Solo navegas a la ruta de edición; 
+    // el componente EditProduct usará productService.getProductById(id)
+    navigate(`/${type}/edit/${id}`);
+  };
 
   return (
     <div className="d-flex gap-2">
