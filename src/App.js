@@ -3,10 +3,13 @@ import React from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 
 import Home from './pages/Home/Home';
+
 import ProductsPage from './pages/ProductsPage/ProductsPage';
 import ListProduts from './pages/ListProducts/ListProducts';
 import EditProduts from './pages/EditProducts/EditProducts';
 import NewProducts from './pages/NewProducts/NewProducts';
+
+import ListOrder from './pages/ListOrder/ListOrder';
 
 function App() {
   return (
@@ -18,12 +21,13 @@ function App() {
 
         <Route path="/products" element={<ProductsPage />} />
 
-        {/* Ruta /products va a CRUD */}
+        {/* Ruta va a CRUD */}
 
         <Route path="/products/list" element={<ListProduts />} />
         <Route path="/products/edit/:id" element={<EditProduts />} />
         <Route path="/products/new" element={<NewProducts />} />
 
+        <Route path="/order/list" element={<ListOrder />} />
       </Routes>
     </BrowserRouter>
   );

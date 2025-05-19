@@ -41,7 +41,7 @@ export const fetchProducts = async (): Promise<Product[]> => {
       title: 'Error al cargar',
       text: error.message,
       duration: 3000,
-      position: 'top-right'
+      position: 'center'
     });
     return [];
   }
