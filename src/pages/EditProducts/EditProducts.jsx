@@ -6,7 +6,10 @@ import Title from '../../components/atoms/Title/Title';
 import Text from '../../components/atoms/Text/Text';
 import IconSpec from '../../components/molecules/IconSpec/IconSpec';
 import Form from '../../components/organisms/Form/Form';
-import { fetchProductById, updateProductById } from './editProductService';
+import {
+  getProductById,
+  updateProduct
+} from '../../services/productService'; // <-- Importa tu servicio
 import './style.css';
 
 const EditProducts = () => {
@@ -24,36 +27,46 @@ const EditProducts = () => {
   const fields = [
     { name: 'name', label: 'Nombre', type: 'text', placeholder: 'Nombre del producto' },
     { name: 'details', label: 'Detalles', type: 'textarea', placeholder: 'Descripción del producto' },
-    { name: 'price', label: 'Precio', type: 'number', placeholder: '0.00', icon: <IconSpec icon="colon" size="20px" /> },
+    {
+      name: 'price',
+      label: 'Precio',
+      type: 'number',
+      placeholder: '0.00',
+      icon: <IconSpec icon="colon" size="20px" />
+    },
     { name: 'stock', label: 'Stock', type: 'number', placeholder: '0' },
     { name: 'entryDate', label: 'Fecha de Entrada', type: 'date' }
   ];
 
   useEffect(() => {
     if (id) {
-      fetchProductById(+id)
-        .then(p => {
-          setInitialData({
-            name: p.name,
-            details: p.details,
-            price: p.price.toString(),
-            stock: p.stock.toString(),
-            entryDate: p.entryDate || ''
-          });
+      getProductById(Number(id))
+        .then((p) => {
+          if (p) {
+            setInitialData({
+              name: p.name,
+              details: p.details,
+              price: p.price.toString(),
+              stock: p.stock.toString(),
+              entryDate: p.entryDate || ''
+            });
+          }
         })
-        .catch(err => console.error(err))
+        .catch((err) => console.error('Error cargando producto:', err))
         .finally(() => setLoading(false));
     }
   }, [id]);
 
   const handleSubmit = async (data) => {
     try {
-      await updateProductById(+id, {
+      await updateProduct({
+        id: Number(id),
         name: data.name,
         details: data.details,
         price: parseFloat(data.price),
         stock: parseInt(data.stock, 10),
-        entryDate: data.entryDate
+        entryDate: data.entryDate,
+        // Si tu tipo Product incluye otros campos, complétalos aquí
       });
       navigate('/products/list');
     } catch (error) {

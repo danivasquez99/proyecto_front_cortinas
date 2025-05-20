@@ -2,7 +2,13 @@
 import $ from 'jquery';
 import { loadLuminaScript } from '../utils/lumina';
 import { Product } from '../types/Product';
+import { getAuthCredentials } from './authService';
 
+function withAuth(url: string): string {
+  const { email, password } = getAuthCredentials();
+  const qp = `?email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`;
+  return url + qp;
+}
 declare function msg(options: any): void;
 
 declare global {
@@ -10,6 +16,8 @@ declare global {
     _luminaConfirmResolve?: (ans: boolean) => void;
   }
 }
+const { email, password } = getAuthCredentials();
+
 
 const BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080/api/products';
 
@@ -38,7 +46,6 @@ const showSuccess = async (text: string) => {
 const confirmAction = async (title: string, text: string): Promise<boolean> => {
   await loadLuminaScript();
   return new Promise((resolve) => {
-    // Se guarda el resolve en window para que el callback de Lumina lo invoque
     window._luminaConfirmResolve = (ans: boolean) => {
       resolve(ans);
       delete window._luminaConfirmResolve;
@@ -48,7 +55,7 @@ const confirmAction = async (title: string, text: string): Promise<boolean> => {
       theme: 'warning',
       title,
       text,
-      duration: null,               // no se cierra solo
+      duration: null,
       confirmBTN: true,
       confirmTXT: 'Sí',
       confirmCLICK: 'window._luminaConfirmResolve(true)',
@@ -60,13 +67,10 @@ const confirmAction = async (title: string, text: string): Promise<boolean> => {
   });
 };
 
-/**
- * Obtiene todos los productos.
- */
 export const getAllProducts = async (): Promise<Product[]> => {
   return new Promise((resolve, reject) => {
     $.ajax({
-      url: BASE_URL,
+      url: `${BASE_URL}?email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`,
       method: 'GET',
       success: async (data) => {
         await showSuccess('Productos cargados correctamente');
@@ -79,125 +83,68 @@ export const getAllProducts = async (): Promise<Product[]> => {
     });
   });
 };
-
-/**
- * Obtiene un solo producto por su ID.
- */
 export const getProductById = async (id: number): Promise<Product | null> => {
   return new Promise((resolve, reject) => {
     $.ajax({
-      url: `${BASE_URL}/${id}`,
+      url: withAuth(`${BASE_URL}/${id}`),  // <— con withAuth
       method: 'GET',
-      success: async (data) => {
-        await showSuccess(`Producto ${id} obtenido`);
-        resolve(data);
-      },
+      success: async (data) => { await showSuccess(`Producto ${id} obtenido`); resolve(data); },
       error: async (xhr) => {
-        if (xhr.status === 404) {
-          await showError(`Producto ${id} no encontrado`);
-          resolve(null);
-        } else {
-          await showError(`Error al obtener producto ${id}: ${xhr.status}`);
-          reject(new Error(`Error fetching product ${id}: ${xhr.status}`));
-        }
+        if (xhr.status === 404) { await showError(`Producto ${id} no encontrado`); resolve(null); }
+        else { await showError(`Error al obtener producto ${id}: ${xhr.status}`); reject(xhr); }
       }
     });
   });
 };
 
-/**
- * Crea un nuevo producto (con confirmación).
- */
+/** Crear */
 export const createProduct = async (product: Product): Promise<void> => {
-  const confirmed = await confirmAction(
-    '¿Crear producto?',
-    `¿Deseas crear el producto "${product.name}"?`
-  );
-  if (!confirmed) return;
-
+  if (!(await confirmAction('¿Crear producto?', `¿Deseas crear "${product.name}"?`))) return;
   return new Promise((resolve, reject) => {
     $.ajax({
-      url: BASE_URL,
+      url: withAuth(BASE_URL),  // <— con auth
       method: 'POST',
       contentType: 'application/json',
       data: JSON.stringify(product),
-      success: async (_data, _textStatus, xhr) => {
-        if (xhr.status === 201) {
-          await showSuccess('Producto creado correctamente');
-          resolve();
-        } else {
-          await showError(`Error inesperado al crear producto: ${xhr.status}`);
-          reject(new Error(`Unexpected status: ${xhr.status}`));
-        }
+      success: async (_d, _s, xhr) => {
+        if (xhr.status === 201) { await showSuccess('Producto creado'); resolve(); }
+        else { await showError(`Error inesperado: ${xhr.status}`); reject(xhr); }
       },
-      error: async (xhr) => {
-        await showError(`Error al crear producto: ${xhr.status}`);
-        reject(new Error(`Error creating product: ${xhr.status}`));
-      }
+      error: async (xhr) => { await showError(`Error al crear: ${xhr.status}`); reject(xhr); }
     });
   });
 };
 
-/**
- * Actualiza un producto existente (con confirmación).
- */
+/** Actualizar */
 export const updateProduct = async (product: Product): Promise<void> => {
-  const confirmed = await confirmAction(
-    '¿Actualizar producto?',
-    `¿Deseas actualizar el producto "${product.name}"?`
-  );
-  if (!confirmed) return;
-
+  if (!(await confirmAction('¿Actualizar producto?', `¿Actualizar "${product.name}"?`))) return;
   return new Promise((resolve, reject) => {
     $.ajax({
-      url: `${BASE_URL}/${product.id}`,
+      url: withAuth(`${BASE_URL}/${product.id}`), // <— con auth
       method: 'PUT',
       contentType: 'application/json',
       data: JSON.stringify(product),
-      success: async (_data, _textStatus, xhr) => {
-        if (xhr.status === 204) {
-          await showSuccess('Producto actualizado correctamente');
-          resolve();
-        } else {
-          await showError(`Error inesperado al actualizar producto: ${xhr.status}`);
-          reject(new Error(`Unexpected status: ${xhr.status}`));
-        }
+      success: async (_d, _s, xhr) => {
+        if (xhr.status === 204) { await showSuccess('Producto actualizado'); resolve(); }
+        else { await showError(`Error inesperado: ${xhr.status}`); reject(xhr); }
       },
-      error: async (xhr) => {
-        await showError(`Error al actualizar producto: ${xhr.status}`);
-        reject(new Error(`Error updating product ${product.id}: ${xhr.status}`));
-      }
+      error: async (xhr) => { await showError(`Error al actualizar: ${xhr.status}`); reject(xhr); }
     });
   });
 };
 
-/**
- * Elimina un producto por su ID (con confirmación).
- */
+/** Eliminar */
 export const deleteProduct = async (id: number): Promise<void> => {
-  const confirmed = await confirmAction(
-    '¿Eliminar producto?',
-    `¿Estás seguro de que deseas eliminar el producto con ID ${id}?`
-  );
-  if (!confirmed) return;
-
+  if (!(await confirmAction('¿Eliminar producto?', `¿Eliminar ID ${id}?`))) return;
   return new Promise((resolve, reject) => {
     $.ajax({
-      url: `${BASE_URL}/${id}`,
+      url: withAuth(`${BASE_URL}/${id}`),  // <— con auth
       method: 'DELETE',
-      success: async (_data, _textStatus, xhr) => {
-        if (xhr.status === 204) {
-          await showSuccess('Producto eliminado correctamente');
-          resolve();
-        } else {
-          await showError(`Error inesperado al eliminar producto: ${xhr.status}`);
-          reject(new Error(`Unexpected status: ${xhr.status}`));
-        }
+      success: async (_d, _s, xhr) => {
+        if (xhr.status === 204) { await showSuccess('Producto eliminado'); resolve(); }
+        else { await showError(`Error inesperado: ${xhr.status}`); reject(xhr); }
       },
-      error: async (xhr) => {
-        await showError(`Error al eliminar producto ${id}: ${xhr.status}`);
-        reject(new Error(`Error deleting product ${id}: ${xhr.status}`));
-      }
+      error: async (xhr) => { await showError(`Error al eliminar: ${xhr.status}`); reject(xhr); }
     });
   });
 };

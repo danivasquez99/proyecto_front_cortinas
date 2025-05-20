@@ -1,3 +1,4 @@
+
 import Input from "../../atoms/Input/Input";
 import Button from "../../atoms/Button/Button";
 const SearchBar = () => {
