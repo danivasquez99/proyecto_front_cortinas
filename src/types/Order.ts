@@ -1,19 +1,16 @@
 // src/types/Order.ts
-
 export interface Order {
-  id: number;
-  customerName: string;
-  customerEmail: string;
-  status: 'PENDIENTE' | 'EN_PROCESO' | 'COMPLETADO' | 'CANCELADO';
-  createdAt: string;  
-  updatedAt: string;  
+  idOrder: number;
+  status: 'PENDIENTE' | 'EN PROCESO' | 'COMPLETADO' | 'CANCELADO' | string; // permite valores no mapeados
+  orderDate: string; // Date en backend → string en frontend (ISO 8601)
+  estimatedDeliveryDate: string;
   total: number;
-  items: OrderItem[];
+  createdAt: string;
 }
-
 export interface OrderItem {
   productId: number;
   productName: string;
   quantity: number;
   price: number;
 }
+

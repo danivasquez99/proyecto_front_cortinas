@@ -1,4 +1,5 @@
 import React from "react";
+import { Link } from "react-router-dom";
 import "./style.css";
 
 const NavbarServicios = () => {
@@ -13,10 +14,33 @@ const NavbarServicios = () => {
         <span className="navbar-brand-text">Cortinas DecoPococí</span>
       </div>
       <div className="navbar-links">
-        <a href="/">Inicio</a>
-        <a href="/info">Sobre Nosotros</a>
-        <a href="/services">Servicios</a>
-        <a href="/products">Productos</a>
+        <Link to="/">Inicio</Link>
+        <Link to="/about">Sobre Nosotros</Link>
+
+
+        {/* Aquí el menú productos con submenu */}
+        <div className="nav-item-dropdown">
+          <Link to="/products" className="nav-link-dropdown">
+            Productos ▼
+          </Link>
+          <div className="dropdown-menu">
+            <Link to="/products/list" className="dropdown-item">Listado Productos</Link>
+            <Link to="/products/new" className="dropdown-item">Nuevo Producto</Link>
+            {/* No pongo Edit porque requiere id */}
+          </div>
+        </div>
+
+
+        <div className="nav-item-dropdown">
+          <Link to="/order/list" className="nav-link-dropdown">
+            Órdenes ▼
+          </Link>
+          <div className="dropdown-menu">
+            <Link to="/order/list" className="dropdown-item">Listado Órdenes</Link>
+            <Link to="/orders/new" className="dropdown-item">Nueva Orden</Link>
+          </div>
+        </div>
+        <Link to="/services">Servicios</Link>
       </div>
     </nav>
   );

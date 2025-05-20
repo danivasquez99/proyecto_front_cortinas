@@ -1,13 +1,15 @@
+/* Estilo para la barra de navegación principal */
 .navbar-servicios {
   background-color: #8b0000;
   color: white;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.2rem 2rem; /* Aumentado */
+  padding: 1.2rem 2rem;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
 
+/* Logo y texto de marca */
 .navbar-logo {
   display: flex;
   align-items: center;
@@ -15,29 +17,100 @@
 }
 
 .navbar-logo-img {
-  width: 60px; /* Aumentado */
-  height: 60px; /* Aumentado */
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   object-fit: cover;
   box-shadow: 0 0 6px rgba(0, 0, 0, 0.3);
 }
 
 .navbar-brand-text {
-  font-size: 1.7rem; /* Aumentado */
+  font-size: 1.7rem;
   font-style: italic;
   font-family: 'Georgia', 'Times New Roman', serif;
   font-weight: 600;
 }
 
-.navbar-links a {
+/* Contenedor de enlaces de navegación */
+.navbar-links {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+
+.navbar-links a,
+.nav-link-dropdown {
   color: white;
   text-decoration: none;
   margin-left: 1.8rem;
   font-weight: 500;
   font-size: 1rem;
+  cursor: pointer;
   transition: color 0.3s ease;
 }
 
-.navbar-links a:hover {
-  color: #ffd700;
+.navbar-links a:hover,
+.nav-link-dropdown:hover {
+  color: #f8054e; /* Efecto dorado-rojizo al pasar el mouse */
+}
+
+/* Contenedor del dropdown */
+.nav-item-dropdown {
+  position: relative;
+  margin-left: 1.8rem;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Flecha hacia abajo */
+.nav-link-dropdown::after {
+  content: " ▼";
+  font-size: 0.7rem;
+}
+
+/* Menú desplegable */
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% - 1px); /* Ajuste fino para evitar espacio en blanco */
+  left: 0;
+  background: #8b0000;
+  color: black;
+  min-width: 160px;
+  border-radius: 4px;
+  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+  display: none;
+  flex-direction: column;
+  z-index: 1000;
+  padding: 0.5rem 0;
+  margin: 0; /* Elimina espacio extra */
+}
+
+/* Items del submenu */
+.dropdown-item {
+  padding: 0.5rem 1.2rem;
+  background: #8b0000;
+  color: black;
+  font-weight: 500;
+  font-size: 1rem;
+  text-decoration: none;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+.dropdown-item:hover {
+  background-color: #ce6868; /* Efecto hover */
+  color: black;
+}
+
+/* Mostrar submenu al hacer hover */
+.nav-item-dropdown:hover .dropdown-menu {
+  display: flex;
+  background: #8b0000;
+}
+
+/* Opcional: quitar espacios verticales indeseados */
+.nav-link-dropdown {
+  padding: 0.5rem 0;
+  margin: 0;
+  line-height: 1;
+  display: inline-block;
 }
