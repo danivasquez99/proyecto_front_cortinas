@@ -8,8 +8,9 @@ import IconSpec from '../../components/molecules/IconSpec/IconSpec';
 import Form from '../../components/organisms/Form/Form';
 import {
   getProductById,
-  updateProduct
-} from '../../services/productService'; // <-- Importa tu servicio
+  updateProduct,
+  updateProductWithImage
+} from '../../services/productService';
 import './style.css';
 
 const EditProducts = () => {
@@ -35,8 +36,10 @@ const EditProducts = () => {
       icon: <IconSpec icon="colon" size="20px" />
     },
     { name: 'stock', label: 'Stock', type: 'number', placeholder: '0' },
-    { name: 'entryDate', label: 'Fecha de Entrada', type: 'date' }
+    { name: 'entryDate', label: 'Fecha de Entrada', type: 'date' },
+    { name: 'image', label: 'Imagen del Producto', type: 'file', accept: 'image/*' } // NUEVO
   ];
+
 
   useEffect(() => {
     if (id) {
@@ -59,15 +62,31 @@ const EditProducts = () => {
 
   const handleSubmit = async (data) => {
     try {
-      await updateProduct({
-        id: Number(id),
-        name: data.name,
-        details: data.details,
-        price: parseFloat(data.price),
-        stock: parseInt(data.stock, 10),
-        entryDate: data.entryDate,
-        // Si tu tipo Product incluye otros campos, complétalos aquí
-      });
+      // extraemos el archivo de la imagen (input type="file")
+      const imageFile = data.image?.[0] || null;
+
+      if (imageFile) {
+        // Si hay imagen, usamos updateProductWithImage
+        await updateProductWithImage(
+          Number(id),
+          data.name,
+          data.details,
+          parseFloat(data.price),
+          parseInt(data.stock, 10),
+          imageFile
+        );
+      } else {
+        // Si no hay imagen, usamos updateProduct normal
+        await updateProduct({
+          id: Number(id),
+          name: data.name,
+          details: data.details,
+          price: parseFloat(data.price),
+          stock: parseInt(data.stock, 10),
+          entryDate: data.entryDate,
+        });
+      }
+
       navigate('/products/list');
     } catch (error) {
       console.error('Error actualizando producto:', error);
