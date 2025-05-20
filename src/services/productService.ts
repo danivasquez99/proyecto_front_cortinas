@@ -1,7 +1,7 @@
 // src/services/productService.ts
 import $ from 'jquery';
 import { loadLuminaScript } from '../utils/lumina';
-import { Product } from '../types/Product';
+import { Product, ProductFormData } from '../types/Product';
 import { getAuthCredentials } from './authService';
 
 function withAuth(url: string): string {
@@ -147,4 +147,55 @@ export const deleteProduct = async (id: number): Promise<void> => {
       error: async (xhr) => { await showError(`Error al eliminar: ${xhr.status}`); reject(xhr); }
     });
   });
+};
+
+//crear producto con imagen
+// Método para crear un producto con imagen
+export const createProductWithImage = async (
+  productData: ProductFormData,
+  imageFile: File
+): Promise<boolean> => {
+  try {
+    const { email, password } = getAuthCredentials();
+    
+    // Crear FormData para enviar datos multipart (incluida la imagen)
+    const formData = new FormData();
+    formData.append('name', productData.name);
+    formData.append('description', productData.description);
+    formData.append('price', productData.price.toString());
+    
+    // Stock es opcional
+    if (productData.stock !== undefined) {
+      formData.append('stock', productData.stock.toString());
+    }
+    
+    // Añadir imagen y credenciales
+    formData.append('image', imageFile);
+    formData.append('email', email);
+    formData.append('password', password);
+    
+    // Utilizando jQuery para consistencia con el resto del código
+    return new Promise((resolve) => {
+      $.ajax({
+        url: `${BASE_URL}/with-image`,
+        type: 'POST',
+        data: formData,
+        processData: false,  // Importante: no procesar los datos (porque es FormData)
+        contentType: false,  // Importante: no establecer contentType (para que el boundary se genere correctamente)
+        success: async function() {
+          await showSuccess('Producto creado exitosamente');
+          resolve(true);
+        },
+        error: async function(jqXHR) {
+          console.error('Error al crear producto con imagen:', jqXHR.responseText);
+          await showError(`Error al crear producto: ${jqXHR.status} ${jqXHR.statusText}`);
+          resolve(false);
+        }
+      });
+    });
+  } catch (error) {
+    console.error('Error al crear producto con imagen:', error);
+    await showError('Error en la conexión. Intente nuevamente.');
+    return false;
+  }
 };
