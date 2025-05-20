@@ -16,6 +16,10 @@ import ListOrder from './pages/ListOrder/ListOrder';
 
 import RolesPermissions from './pages/RolesPermissions/RolesPermissions';
 import Login from './pages/Login/Login';
+import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+
+import UserForm from './pages/User/UserForm/UserForm';
+import UserTable from './pages/User/UserTable/UserTable';
 
 function App() {
   return (
@@ -39,6 +43,9 @@ function App() {
 
         <Route path="/rolesPermissions" element={<RolesPermissions />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/add-user" element={<UserForm />} />
+        <Route path="/list-users" element={<UserTable />} />
+        <Route path="/update-user/:id" element={<UserForm />} />
       </Routes>
     </BrowserRouter>
   );
