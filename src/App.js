@@ -11,6 +11,8 @@ import NewProducts from './pages/NewProducts/NewProducts';
 
 import ListOrder from './pages/ListOrder/ListOrder';
 
+import RolesPermissions from './pages/RolesPermissions/RolesPermissions';
+
 function App() {
   return (
     <BrowserRouter>
@@ -28,6 +30,8 @@ function App() {
         <Route path="/products/new" element={<NewProducts />} />
 
         <Route path="/order/list" element={<ListOrder />} />
+
+        <Route path="/rolesPermissions" element={<RolesPermissions />} />
       </Routes>
     </BrowserRouter>
   );
