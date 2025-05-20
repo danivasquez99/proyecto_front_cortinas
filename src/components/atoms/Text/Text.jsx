@@ -2,14 +2,13 @@ import './style.css'
 import PropTypes from 'prop-types';
 
 const Text = ({ text }) => {
-  const currentYear = new Date().getFullYear(); // Obtener el año actual
-
   return (
-    <p>
-      {text} &copy; {currentYear} Creado por TonyML
+    <p className="atom-text">
+      {text}
     </p>
   );
-}
+};
+
 Text.propTypes = {
   text: PropTypes.string.isRequired,
 };

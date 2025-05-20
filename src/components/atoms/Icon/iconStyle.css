@@ -1,0 +1,14 @@
+.app-icon {
+  width: var(--icon-size, 24px);
+  height: var(--icon-size, 24px);
+  fill: currentColor;
+  stroke: none;
+  flex-shrink: 0;
+  display: inline-block;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.app-icon:hover {
+  transform: scale(1.1);
+  opacity: 0.8;
+}

@@ -1,0 +1,115 @@
+/* Botón de apertura (ícono menú) */
+.menu-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 12px;
+  position: relative;
+  top: 15px;
+  left: 15px;
+  z-index: 1002;
+}
+
+/* Menú lateral */
+.sidebar-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  transform: translateX(-100%);
+  width: 280px;
+  height: 100vh;
+  background-color: #fff;
+  box-shadow: 3px 0 12px rgba(0, 0, 0, 0.1);
+  padding: 2rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  transition: transform 0.3s ease;
+  z-index: 1000;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #333;
+  border-right: 1px solid #eee;
+  overflow-y: auto;
+}
+
+.sidebar-menu.open {
+  transform: translateX(0);
+}
+
+/* Botón de cierre (ícono X) dentro del nav */
+.sidebar-menu .exit-toggle {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 12px;
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  z-index: 1001;
+}
+
+/* Wrapper de SVG Specification */
+.specification {
+  display: inline-block;
+  line-height: 0;
+}
+
+/* Icono SVG */
+.icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  display: block;
+}
+
+/* Iconos de menú y cierre */
+.menu-toggle .icon,
+.exit-toggle .icon {
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.menu-toggle .icon:hover,
+.exit-toggle .icon:hover {
+  transform: scale(1.1);
+}
+
+/* Enlaces del menú */
+.sidebar-menu ul {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 2rem 0;
+}
+
+.sidebar-menu li + li {
+  margin-top: 1rem;
+}
+
+.sidebar-menu a,
+.sidebar-menu a:visited,
+.sidebar-menu a:hover {
+  color: #007acc;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 1.1rem;
+  display: block;
+  transition: color 0.2s ease;
+}
+
+.sidebar-menu a:hover {
+  color: #005fa3;
+}
+
+/* Cita motivacional */
+.sidebar-quote {
+  margin-top: auto;
+  font-size: 0.9rem;
+  font-style: italic;
+  color: #666;
+}
+
+/* Fondo oscuro al abrir menú */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.25);
+  z-index: 999;
+}

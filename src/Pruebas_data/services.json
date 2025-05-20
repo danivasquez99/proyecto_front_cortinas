@@ -1,0 +1,28 @@
+{
+    "services": [
+      {
+        "name": "Mantenimiento de cortinas",
+        "description": "Ofrecemos limpieza, revisión de mecanismos y reparación básica.",
+        "price": 15000,
+        "stock": 99,
+        "image": "https://picsum.photos/id/201/400/400",
+        "alt": "Servicio de mantenimiento"
+      },
+      {
+        "name": "Instalación de cortinas",
+        "description": "Servicio profesional de instalación para cualquier tipo de cortina.",
+        "price": 20000,
+        "stock": 99,
+        "image": "https://picsum.photos/id/202/400/400",
+        "alt": "Servicio de instalación"
+      },
+      {
+        "name": "Cotización personalizada",
+        "description": "Recibe un presupuesto exacto según tus necesidades y espacio.",
+        "price": 0,
+        "stock": 99,
+        "image": "https://picsum.photos/id/203/400/400",
+        "alt": "Servicio de cotización"
+      }
+    ]
+  }  
