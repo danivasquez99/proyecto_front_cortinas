@@ -8,21 +8,22 @@ import {
   updateRolePermissions
 } from "../../services/rolePermissionService";
 
-const actions = ["ver", "crear", "actualizar", "eliminar"];
+const actions = ["view", "create", "update", "delete"];
 
 // Función para parsear permisos y obtener módulo y acción
 const parsePermissions = (perms = []) =>
   perms
     .map(p => {
       if (!p.name || !p.name.includes("_")) return null;
-      const [module, action] = p.name.split("_");
+      const [module, actionRaw] = p.name.split("_");
       return {
         ...p,
         module,
-        action: action?.toLowerCase() || ""
+        action: actionRaw.toLowerCase()
       };
     })
-    .filter(Boolean); // quita nulos
+    .filter(Boolean);
+
 
 const RolesPermissions = () => {
   const [roles, setRoles] = useState([]);
@@ -81,17 +82,21 @@ const RolesPermissions = () => {
   };
 
   const handleSave = async () => {
-    if (!selectedRole) return;
+  if (!selectedRole) return;
 
-    const selectedPermissionIds = permissions
-      .filter(p => checked[`${p.module}_${p.action}`])
-      .map(p => p.id);
+  const selectedPermissionIds = permissions
+    .filter(p => checked[`${p.module}_${p.action}`])
+    .map(p => p.id);
 
+  try {
     await updateRolePermissions(selectedRole.id, selectedPermissionIds);
-
-    loadData();
+    await loadData();
     setSelectedRole(null);
-  };
+  } catch (error) {
+    console.error("Error updating permissions:", error);
+    alert("Error updating permissions: " + (error.message || error));
+  }
+};
 
   const handleCreateRole = async (e) => {
     e.preventDefault();
@@ -154,6 +159,7 @@ const RolesPermissions = () => {
                             const perm = permissions.find(
                               p => p.module === module && p.action === action
                             );
+                            console.log({module, action, perm, checkedKey: `${module}_${action}`, checkedValue: checked[`${module}_${action}`]});
                             return (
                               <td key={`${module}_${action}`}>
                                 {perm ? (

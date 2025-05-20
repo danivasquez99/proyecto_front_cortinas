@@ -17,6 +17,7 @@ const NavbarServicios = () => {
         <a href="/info">Sobre Nosotros</a>
         <a href="/services">Servicios</a>
         <a href="/products">Productos</a>
+        <a href="/rolesPermissions">Roles y Permisos</a>
       </div>
     </nav>
   );
