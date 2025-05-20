@@ -199,3 +199,42 @@ export const createProductWithImage = async (
     return false;
   }
 };
+
+export async function updateProductWithImage(
+  id: number,
+  name: string,
+  description: string,
+  price: number,
+  stock: number = 0,
+  image: File
+): Promise<void> {
+  const { email, password } = getAuthCredentials();
+  const url = `${BASE_URL}/with-image-update?email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`;
+
+  const formData = new FormData();
+  formData.append('id', id.toString());
+  formData.append('name', name);
+  formData.append('description', description);
+  formData.append('price', price.toString());
+  formData.append('stock', stock.toString());
+  formData.append('image', image);
+
+  try {
+    const response = await fetch(url, {
+      method: 'POST', // según tu controller usas @PostMapping
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      await showError(`Error al actualizar producto: ${errorText || response.statusText}`);
+      throw new Error(errorText || 'Error al actualizar producto');
+    }
+
+    await showSuccess('Producto actualizado con éxito');
+  } catch (error) {
+    console.error('updateProductWithImage error:', error);
+    await showError('Error inesperado al actualizar producto');
+    throw error;
+  }
+}

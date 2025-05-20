@@ -36,10 +36,19 @@ const ListProducts = () => {
 
   const pagedProducts = filteredProducts.slice(page * itemsPerPage, (page + 1) * itemsPerPage);
 
-  const columns = ['#', 'Nombre', 'Detalles', 'Precio', 'Stock', 'Fecha de Entrada', 'Acciones'];
+  const columns = ['#', 'Imagen', 'Nombre', 'Detalles', 'Precio', 'Stock', 'Fecha de Entrada', 'Acciones'];
 
   const data = pagedProducts.map((product, index) => [
     page * itemsPerPage + index + 1,
+    product.imageUrl ? (
+      <img
+        src={product.imageUrl}
+        alt={product.name}
+        style={{ width: '60px', height: '60px', objectFit: 'cover', borderRadius: '8px' }}
+      />
+    ) : (
+      <span>Sin imagen</span>
+    ),
     product.name,
     product.details,
     <IconSpec icon="colon" size="24px" className="price-spec" key={`price-${product.idProduct}`}>
@@ -54,6 +63,7 @@ const ListProducts = () => {
       onSuccess={loadProducts}
     />
   ]);
+
 
   const hasPrev = page > 0;
   const hasNext = (page + 1) * itemsPerPage < filteredProducts.length;
