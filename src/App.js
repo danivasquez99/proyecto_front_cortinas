@@ -17,6 +17,8 @@ import ListOrder from './pages/ListOrder/ListOrder';
 import EditOrder from './pages/EditOrders/EditOrders';
 import NewOrder from './pages/NewOrder/NewOrder';
 
+import Roles from './pages/Roles/RolesPermissions';
+
 import Login from './pages/Login/Login';
 
 import ListPromotions from './pages/PromotionPages/ListPromotions/ListPromotions';
