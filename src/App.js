@@ -17,6 +17,8 @@ import ListOrder from './pages/ListOrder/ListOrder';
 import EditOrder from './pages/EditOrders/EditOrders';
 import NewOrder from './pages/NewOrder/NewOrder';
 
+import Roles from './pages/Roles/RolesPermissions';
+
 import Login from './pages/Login/Login';
 
 import About from './pages/About/About';
@@ -41,11 +43,13 @@ function App() {
 
         <Route path="/order/list" element={<ListOrder />} />
         <Route path="/orders/edit/:id" element={<EditOrder />} />
-         <Route path="/orders/new" element={<NewOrder />} />
+        <Route path="/orders/new" element={<NewOrder />} />
 
         <Route path="/login" element={<Login />} />
 
-               <Route path="/about" element={<About />} />
+        <Route path="/about" element={<About />} />
+
+        <Route path="/rol" element={<Roles />} />
       </Routes>
     </BrowserRouter>
   );
