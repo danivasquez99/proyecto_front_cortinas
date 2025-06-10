@@ -41,7 +41,11 @@ const NavbarServicios = () => {
           </div>
         </div>
         <Link to="/services">Servicios</Link>
+
+        <Link to="/promotions/list">Promociones</Link>
       </div>
+
+      
     </nav>
   );
 };

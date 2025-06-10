@@ -1,0 +1,161 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import DefaultLayout from '../../../components/templates/DefaultLayout';
+import 'bootstrap/dist/css/bootstrap.min.css';
+import { createPromotion, createPromotionWithImage } from '../../../services/PromotionService';
+
+const CreatePromotion = () => {
+  const navigate = useNavigate();
+
+  const [form, setForm] = useState({
+    title: "",
+    discount: "",
+    startDate: "",
+    endDate: "",
+  });
+
+  const [imageFile, setImageFile] = useState(null);
+
+  const handleChange = (e) => {
+    const { name, value } = e.target;
+    setForm((prev) => ({
+      ...prev,
+      [name]: value,
+    }));
+  };
+
+  const handleFileChange = (e) => {
+    setImageFile(e.target.files[0] || null);
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+
+    const promotionData = {
+      ...form,
+      title: form.title,
+      discount: parseFloat(form.discount),
+      startDate: form.startDate,
+      endDate: form.endDate,
+    };
+
+    try {
+      if (imageFile) {
+        const success = await createPromotionWithImage(promotionData, imageFile);
+        if (!success) {
+          return;
+        }
+      } else {
+        await createPromotion(promotionData);
+      }
+
+      setForm({ title: "", discount: "", startDate: "", endDate: "" });
+      setImageFile(null);
+      navigate("/promotions/list");
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  const handleClear = () => {
+    setForm({ title: "", discount: "", startDate: "", endDate: "" });
+    setImageFile(null);
+  };
+
+  const handleCancel = () => {
+    navigate("/promotions/list");
+  };
+
+  return (
+    <DefaultLayout>
+      <div className="container mt-5">
+        <div className="row justify-content-center">
+          <div className="col-10 col-md-6">
+            <div className="card shadow-sm mx-auto">
+              <div className="card-header bg-primary text-white">
+                <h2 className="mb-0">Registrar Nueva Promoción</h2>
+              </div>
+              <div className="card-body">
+                <form onSubmit={handleSubmit}>
+
+                  <div className="mb-3">
+                    <label htmlFor="title" className="form-label">Título de la promoción</label>
+                    <input
+                      type="text"
+                      className="form-control"
+                      id="title"
+                      name="title"
+                      placeholder="Ej: 2x1"
+                      value={form.title}
+                      onChange={handleChange}
+                      required
+                    />
+                  </div>
+
+                  <div className="mb-3">
+                    <label htmlFor="discount" className="form-label">Descuento</label>
+                    <input
+                      type="number"
+                      className="form-control"
+                      id="discount"
+                      name="discount"
+                      placeholder="Ej: 2"
+                      value={form.discount}
+                      onChange={handleChange}
+                    />
+                  </div>
+
+
+                  <div className="mb-3">
+                    <label htmlFor="startDate" className="form-label">Fecha de inicio</label>
+                    <input
+                      type="date"
+                      className="form-control"
+                      id="startDate"
+                      name="startDate"
+                      value={form.startDate}
+                      onChange={handleChange}
+                    />
+                  </div>
+
+                  <div className="mb-3">
+                    <label htmlFor="endDate" className="form-label">Fecha de finalización</label>
+                    <input
+                      type="date"
+                      className="form-control"
+                      id="endDate"
+                      name="endDate"
+                      value={form.endDate}
+                      onChange={handleChange}
+                    />
+                  </div>
+
+                  <div className="mb-3">
+                    <label htmlFor="image" className="form-label">Imagen de la promoción</label>
+                    <input
+                      type="file"
+                      className="form-control"
+                      id="image"
+                      name="image"
+                      accept="image/*"
+                      onChange={handleFileChange}
+                    />
+                  </div>
+
+                  <div className="d-flex justify-content-between gap-2 mt-4">
+                    <button type="button" onClick={handleClear} className="btn btn-warning w-100">Limpiar</button>
+                    <button type="button" onClick={handleCancel} className="btn btn-secondary w-100">Cancelar</button>
+                    <button type="submit" className="btn btn-primary w-100">Guardar</button>
+                  </div>
+
+                </form>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </DefaultLayout>
+  );
+};
+
+export default CreatePromotion;

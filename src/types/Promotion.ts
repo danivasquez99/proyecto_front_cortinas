@@ -11,7 +11,7 @@ export interface Promotion {
 }
 
 export interface PromotionFormData {
-    name: string;
+    title: string;
     discount: number;
     startDate: string;
     endDate: string;

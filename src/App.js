@@ -20,10 +20,11 @@ import NewOrder from './pages/NewOrder/NewOrder';
 import Roles from './pages/Roles/RolesPermissions';
 
 import Login from './pages/Login/Login';
+import About from './pages/About/About';
 
 import ListPromotions from './pages/PromotionPages/ListPromotions/ListPromotions';
+import CreatePromotion from './pages/PromotionPages/CreatePromotion/CreatePromotion';
 
-import About from './pages/About/About';
 function App() {
   return (
     <BrowserRouter>
@@ -50,6 +51,8 @@ function App() {
         <Route path="/login" element={<Login />} />
 
         <Route path='/promotions/list' element={<ListPromotions/>} />
+        <Route path='/promotions/create' element={<CreatePromotion/>} />
+
         <Route path="/about" element={<About />} />
       </Routes>
     </BrowserRouter>
