@@ -1,23 +1,10 @@
 // src/services/productService.ts
 import $ from 'jquery';
 import { loadLuminaScript } from '../utils/lumina';
-import { Product } from '../types/Product';
-import { getAuthCredentials } from './authService';
+import { Product, ProductFormData } from '../types/Product';
 
-function withAuth(url: string): string {
-  const { email, password } = getAuthCredentials();
-  const qp = `?email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`;
-  return url + qp;
-}
+// Declare msg as a global variable provided by Lumina
 declare function msg(options: any): void;
-
-declare global {
-  interface Window {
-    _luminaConfirmResolve?: (ans: boolean) => void;
-  }
-}
-const { email, password } = getAuthCredentials();
-
 
 const BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080/api/products';
 
@@ -70,7 +57,7 @@ const confirmAction = async (title: string, text: string): Promise<boolean> => {
 export const getAllProducts = async (): Promise<Product[]> => {
   return new Promise((resolve, reject) => {
     $.ajax({
-      url: `${BASE_URL}?email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`,
+      url: BASE_URL,
       method: 'GET',
       success: async (data) => {
         await showSuccess('Productos cargados correctamente');
@@ -83,10 +70,11 @@ export const getAllProducts = async (): Promise<Product[]> => {
     });
   });
 };
+
 export const getProductById = async (id: number): Promise<Product | null> => {
   return new Promise((resolve, reject) => {
     $.ajax({
-      url: withAuth(`${BASE_URL}/${id}`),  // <— con withAuth
+      url: `${BASE_URL}/${id}`,
       method: 'GET',
       success: async (data) => { await showSuccess(`Producto ${id} obtenido`); resolve(data); },
       error: async (xhr) => {
@@ -102,7 +90,7 @@ export const createProduct = async (product: Product): Promise<void> => {
   if (!(await confirmAction('¿Crear producto?', `¿Deseas crear "${product.name}"?`))) return;
   return new Promise((resolve, reject) => {
     $.ajax({
-      url: withAuth(BASE_URL),  // <— con auth
+      url: BASE_URL,
       method: 'POST',
       contentType: 'application/json',
       data: JSON.stringify(product),
@@ -120,12 +108,12 @@ export const updateProduct = async (product: Product): Promise<void> => {
   if (!(await confirmAction('¿Actualizar producto?', `¿Actualizar "${product.name}"?`))) return;
   return new Promise((resolve, reject) => {
     $.ajax({
-      url: withAuth(`${BASE_URL}/${product.id}`), // <— con auth
+      url: `${BASE_URL}/${product.id}`, 
       method: 'PUT',
       contentType: 'application/json',
       data: JSON.stringify(product),
       success: async (_d, _s, xhr) => {
-        if (xhr.status === 204) { await showSuccess('Producto actualizado'); resolve(); }
+        if (xhr.status === 200) { await showSuccess('Producto actualizado'); resolve(); }
         else { await showError(`Error inesperado: ${xhr.status}`); reject(xhr); }
       },
       error: async (xhr) => { await showError(`Error al actualizar: ${xhr.status}`); reject(xhr); }
@@ -138,7 +126,7 @@ export const deleteProduct = async (id: number): Promise<void> => {
   if (!(await confirmAction('¿Eliminar producto?', `¿Eliminar ID ${id}?`))) return;
   return new Promise((resolve, reject) => {
     $.ajax({
-      url: withAuth(`${BASE_URL}/${id}`),  // <— con auth
+      url: `${BASE_URL}/${id}`,
       method: 'DELETE',
       success: async (_d, _s, xhr) => {
         if (xhr.status === 204) { await showSuccess('Producto eliminado'); resolve(); }
@@ -148,3 +136,82 @@ export const deleteProduct = async (id: number): Promise<void> => {
     });
   });
 };
+
+// Crear producto con imagen
+export const createProductWithImage = async (
+  productData: ProductFormData,
+  imageFile: File
+): Promise<boolean> => {
+  try {
+    const formData = new FormData();
+    formData.append('name', productData.name);
+    formData.append('description', productData.description);
+    formData.append('price', productData.price.toString());
+    if (productData.stock !== undefined) {
+      formData.append('stock', productData.stock.toString());
+    }
+    formData.append('image', imageFile);
+
+    return new Promise((resolve) => {
+      $.ajax({
+        url: `${BASE_URL}/with-image`,
+        type: 'POST',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: async () => {
+          await showSuccess('Producto creado exitosamente');
+          resolve(true);
+        },
+        error: async (jqXHR) => {
+          console.error('Error al crear producto con imagen:', jqXHR.responseText);
+          await showError(`Error al crear producto: ${jqXHR.status} ${jqXHR.statusText}`);
+          resolve(false);
+        }
+      });
+    });
+  } catch (error) {
+    console.error('Error al crear producto con imagen:', error);
+    await showError('Error en la conexión. Intente nuevamente.');
+    return false;
+  }
+};
+
+// Actualizar producto con imagen
+export async function updateProductWithImage(
+  id: number,
+  name: string,
+  description: string,
+  price: number,
+  stock: number = 0,
+  image: File
+): Promise<void> {
+  const url = `${BASE_URL}/with-image-update`;
+
+  const formData = new FormData();
+  formData.append('id', id.toString());
+  formData.append('name', name);
+  formData.append('description', description);
+  formData.append('price', price.toString());
+  formData.append('stock', stock.toString());
+  formData.append('image', image);
+
+  try {
+    const response = await fetch(url, {
+      method: 'POST', // según controller
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const errorText = await response.text();
+      await showError(`Error al actualizar producto: ${errorText || response.statusText}`);
+      throw new Error(errorText || 'Error al actualizar producto');
+    }
+
+    await showSuccess('Producto actualizado con éxito');
+  } catch (error) {
+    console.error('updateProductWithImage error:', error);
+    await showError('Error inesperado al actualizar producto');
+    throw error;
+  }
+}

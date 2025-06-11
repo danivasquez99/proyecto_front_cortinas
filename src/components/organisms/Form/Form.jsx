@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import PropTypes from 'prop-types';
-import Label from '../../atoms/Label/Label'; 
-
+import Label from '../../atoms/Label/Label';
 
 const Form = ({
   fields,
@@ -14,8 +13,13 @@ const Form = ({
   const [form, setForm] = useState(initialData);
 
   const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
+    const { name, type, files, value } = e.target;
+    const newValue = type === 'file' ? files[0] : value;
+
+    setForm((prev) => ({
+      ...prev,
+      [name]: newValue
+    }));
   };
 
   const handleSubmit = (e) => {
@@ -24,15 +28,17 @@ const Form = ({
   };
 
   return (
-    <form onSubmit={handleSubmit}>
+    <form onSubmit={handleSubmit} encType="multipart/form-data">
       {fields.map(({ name, label, type = 'text', placeholder = '', icon }) => (
         <div className="mb-3" key={name}>
           <Label text={label} htmlFor={name} />
+
           {icon ? (
             <div className="input-group">
               <span className="input-group-text">
                 <i className={`fa fa-${icon}`} aria-hidden="true"></i>
               </span>
+
               {type === 'textarea' ? (
                 <textarea
                   id={name}
@@ -40,6 +46,14 @@ const Form = ({
                   className="form-control"
                   placeholder={placeholder}
                   value={form[name] || ''}
+                  onChange={handleChange}
+                />
+              ) : type === 'file' ? (
+                <input
+                  id={name}
+                  name={name}
+                  type="file"
+                  className="form-control"
                   onChange={handleChange}
                 />
               ) : (
@@ -62,6 +76,14 @@ const Form = ({
                 className="form-control"
                 placeholder={placeholder}
                 value={form[name] || ''}
+                onChange={handleChange}
+              />
+            ) : type === 'file' ? (
+              <input
+                id={name}
+                name={name}
+                type="file"
+                className="form-control"
                 onChange={handleChange}
               />
             ) : (
@@ -100,7 +122,7 @@ Form.propTypes = {
       label: PropTypes.string.isRequired,
       type: PropTypes.string,
       placeholder: PropTypes.string,
-      icon: PropTypes.string, // Cambié a string para el nombre del icono FontAwesome
+      icon: PropTypes.string,
     })
   ).isRequired,
   initialData: PropTypes.object,

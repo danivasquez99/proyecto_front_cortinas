@@ -15,19 +15,49 @@ const ProductsPage = () => {
     <DefaultLayout>
       <CardsSection
         items={products}
-        title="Últimos productos"
-        subtitle="Novedades primavera 2022"
+        title="Cortinas"
+        subtitle="Confeccion y materias primas de alta calidad"
       />
       <CardsSection
         items={[...products].reverse()}
         highlighted
-        title="Destacados"
-        subtitle="Mejores ofertas"
+        title="Persianas"
+        subtitle="Las mejores persianas del caribe"
       />
       <CardsSection
         items={products}
-        title="Ofertas"
-        subtitle="Productos rebajados por temporadas"
+        title="Alfombras"
+        subtitle="Alfombrados parciales o totales"
+      />
+
+      <CardsSection
+        items={products}
+        title="Roperos"
+        subtitle="Manten tu ropa siempre organizada"
+      />
+
+      <CardsSection
+        items={products}
+        title="Puertas"
+        subtitle="Puertas regulares y deslizantes de la mejor calidad"
+      />
+
+      <CardsSection
+        items={products}
+        title="Hidrofugos"
+        subtitle="Los mejores hidrofugos del caribe"
+      />
+
+      <CardsSection
+        items={products}
+        title="Decoracion de paredes"
+        subtitle="Lo mejor en leds y colgantes"
+      />
+
+      <CardsSection
+        items={products}
+        title="Hidrofugos"
+        subtitle="Los mejores hidrofugos del caribe"
       />
     </DefaultLayout>
   );

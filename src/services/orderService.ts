@@ -12,9 +12,6 @@ declare global {
 
 const BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080/api/order';
 
-/**
- * Muestra un confirm Lumina y espera la respuesta del usuario.
- */
 const confirmLumina = (title: string, text: string): Promise<boolean> => {
   return new Promise(async (resolve) => {
     await loadLuminaScript();
@@ -45,13 +42,6 @@ export const getAllOrders = async (): Promise<Order[]> => {
       method: 'GET',
       success: async (data) => {
         await loadLuminaScript();
-        msg({
-          theme: 'success',
-          title: '¡Éxito!',
-          text: 'Órdenes cargadas correctamente',
-          duration: 3000,
-          position: 'center',
-        });
         resolve(data);
       },
       error: async (xhr) => {
@@ -112,9 +102,10 @@ export const getOrderById = async (id: number): Promise<Order | null> => {
 };
 
 export const createOrder = async (order: Order): Promise<void> => {
+  // Aquí no tienes customerName, así que solo confirmamos sin nombre cliente
   const confirmed = await confirmLumina(
     'Crear orden',
-    `¿Deseas crear la orden para el cliente "${order.customerName}"?`
+    `¿Deseas crear la orden con ID ${order.idOrder}?`
   );
   if (!confirmed) return;
 
@@ -149,11 +140,11 @@ export const createOrder = async (order: Order): Promise<void> => {
       error: async (xhr) => {
         await loadLuminaScript();
         msg({
-            theme: 'error',
-            title: 'Error',
-            text: `Error al crear orden: ${xhr.status}`,
-            duration: 4000,
-            position: 'center',
+          theme: 'error',
+          title: 'Error',
+          text: `Error al crear orden: ${xhr.status}`,
+          duration: 4000,
+          position: 'center',
         });
         reject(new Error(`Error creating order: ${xhr.status}`));
       },
@@ -164,13 +155,13 @@ export const createOrder = async (order: Order): Promise<void> => {
 export const updateOrder = async (order: Order): Promise<void> => {
   const confirmed = await confirmLumina(
     'Actualizar orden',
-    `¿Deseas actualizar la orden ID ${order.id}?`
+    `¿Deseas actualizar la orden ID ${order.idOrder}?`
   );
   if (!confirmed) return;
 
   return new Promise((resolve, reject) => {
     $.ajax({
-      url: `${BASE_URL}/${order.id}`,
+      url: `${BASE_URL}/${order.idOrder}`,
       method: 'PUT',
       contentType: 'application/json',
       data: JSON.stringify(order),
@@ -199,13 +190,13 @@ export const updateOrder = async (order: Order): Promise<void> => {
       error: async (xhr) => {
         await loadLuminaScript();
         msg({
-            theme: 'error',
-            title: 'Error',
-            text: `Error al actualizar orden: ${xhr.status}`,
-            duration: 4000,
-            position: 'center',
+          theme: 'error',
+          title: 'Error',
+          text: `Error al actualizar orden: ${xhr.status}`,
+          duration: 4000,
+          position: 'center',
         });
-        reject(new Error(`Error updating order ${order.id}: ${xhr.status}`));
+        reject(new Error(`Error updating order ${order.idOrder}: ${xhr.status}`));
       },
     });
   });
@@ -247,11 +238,11 @@ export const deleteOrder = async (id: number): Promise<void> => {
       error: async (xhr) => {
         await loadLuminaScript();
         msg({
-            theme: 'error',
-            title: 'Error',
-            text: `Error al eliminar orden: ${xhr.status}`,
-            duration: 4000,
-            position: 'center',
+          theme: 'error',
+          title: 'Error',
+          text: `Error al eliminar orden: ${xhr.status}`,
+          duration: 4000,
+          position: 'center',
         });
         reject(new Error(`Error deleting order ${id}: ${xhr.status}`));
       },

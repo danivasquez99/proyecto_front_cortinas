@@ -8,3 +8,15 @@ export interface Product {
   imageUrl?: string;
   entryDate: string;
 }
+
+export interface ProductFormData {
+  name: string;
+  description: string;
+  price: number;
+  stock?: number;
+}
+
+export interface ProductWithImageRequest {
+  productData: ProductFormData;
+  imageFile: File;
+}
