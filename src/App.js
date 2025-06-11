@@ -24,6 +24,7 @@ import About from './pages/About/About';
 
 import ListPromotions from './pages/PromotionPages/ListPromotions/ListPromotions';
 import CreatePromotion from './pages/PromotionPages/CreatePromotion/CreatePromotion';
+import EditPromotion from './pages/PromotionPages/EditPromotion/EditPromotion';
 
 function App() {
   return (
@@ -52,6 +53,7 @@ function App() {
 
         <Route path='/promotions/list' element={<ListPromotions/>} />
         <Route path='/promotions/create' element={<CreatePromotion/>} />
+        <Route path='/promotions/edit/:idPromotion' element={<EditPromotion/>} />
 
         <Route path="/about" element={<About />} />
       </Routes>

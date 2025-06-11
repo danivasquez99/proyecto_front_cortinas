@@ -15,6 +15,7 @@ const CreatePromotion = () => {
   });
 
   const [imageFile, setImageFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState("");
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -25,7 +26,13 @@ const CreatePromotion = () => {
   };
 
   const handleFileChange = (e) => {
-    setImageFile(e.target.files[0] || null);
+    const file = e.target.files[0] || null;
+    setImageFile(file);
+    if (file) {
+      setPreviewUrl(URL.createObjectURL(file));
+    } else {
+      setPreviewUrl("");
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -42,15 +49,14 @@ const CreatePromotion = () => {
     try {
       if (imageFile) {
         const success = await createPromotionWithImage(promotionData, imageFile);
-        if (!success) {
-          return;
-        }
+        if (!success) return;
       } else {
         await createPromotion(promotionData);
       }
 
       setForm({ title: "", discount: "", startDate: "", endDate: "" });
       setImageFile(null);
+      setPreviewUrl("");
       navigate("/promotions/list");
     } catch (error) {
       console.error(error);
@@ -60,6 +66,7 @@ const CreatePromotion = () => {
   const handleClear = () => {
     setForm({ title: "", discount: "", startDate: "", endDate: "" });
     setImageFile(null);
+    setPreviewUrl("");
   };
 
   const handleCancel = () => {
@@ -105,7 +112,6 @@ const CreatePromotion = () => {
                     />
                   </div>
 
-
                   <div className="mb-3">
                     <label htmlFor="startDate" className="form-label">Fecha de inicio</label>
                     <input
@@ -140,6 +146,14 @@ const CreatePromotion = () => {
                       accept="image/*"
                       onChange={handleFileChange}
                     />
+                    {previewUrl && (
+                      <img
+                        src={previewUrl}
+                        alt="Vista previa"
+                        className="mt-2"
+                        style={{ width: '100%', maxHeight: '200px', objectFit: 'contain', borderRadius: '8px' }}
+                      />
+                    )}
                   </div>
 
                   <div className="d-flex justify-content-between gap-2 mt-4">

@@ -101,9 +101,6 @@ const confirmLumina = (title: string, text: string): Promise<boolean> => {
   });
 };
 
-/*
-    Fin de todo tipo de mensajes
-*/
 export const fetchPromotions = async (): Promise<Promotion[]> => {
   try {
     const res = await fetch(`${BASE_URL}/list`);
@@ -150,13 +147,7 @@ export const getPromotionById = async (idPromotion: number): Promise<Promotion |
       method: 'GET',
       success: async (data) => {
         await loadLuminaScript();
-        msg({
-          theme: 'success',
-          title: '¡Éxito!',
-          text: `Promoción ${idPromotion} obtenida`,
-          duration: 3000,
-          position: 'center',
-        });
+        
         resolve(data);
       },
       error: async (xhr) => {
@@ -249,11 +240,14 @@ export const deletePromotion = async (idPromotion: number): Promise<void> => {
   
   return new Promise((resolve, reject) => {
     $.ajax({
-      url: withAuth(`${BASE_URL}/delete?promotionId=${idPromotion}`),
+      url: `${BASE_URL}/delete?promotionId=${idPromotion}`,
       method: 'DELETE',
       success: async (_d, _s, xhr) => {
-        if (xhr.status === 204) { await showSuccess('Promoción eliminada'); resolve(); }
-        else { await showError(`Error inesperado: ${xhr.status}`); reject(xhr); }
+        if (Math.floor(xhr.status / 100) === 2) { 
+          await showSuccess('Promoción eliminada'); resolve(); 
+        }else { 
+          await showError(`Error inesperado: ${xhr.status}`); reject(xhr); 
+        }
       },
       error: async (xhr) => { await showError(`Error al eliminar: ${xhr.status}`); reject(xhr); }
     });
@@ -310,97 +304,44 @@ export const updatePromotion = async (promotion: Promotion): Promise<void> => {
   });
 };
 
-/*
-export const getAllPromotions = async (): Promise<Promotion[]> => {
-  return new Promise((resolve, reject) => {
-    $.ajax({
-      url: `${BASE_URL}?email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`,
-      method: 'GET',
-      success: async (data) => {
-        await showSuccess('Promociones cargadas correctamente');
-        resolve(data);
-      },
-      error: async (xhr) => {
-        await showError(`Error al obtener las promociones: ${xhr.status}`);
-        reject(new Error(`Error fetching promotions: ${xhr.status}`));
-      }
-    });
-  });
-};
-
-export const getPromotionById = async (id: number): Promise<Promotion | null> => {
-  return new Promise((resolve, reject) => {
-    $.ajax({
-      url: withAuth(`${BASE_URL}/${id}`),  // <— con withAuth
-      method: 'GET',
-      success: async (data) => { await showSuccess(`Promoción ${id} obtenida`); resolve(data); },
-      error: async (xhr) => {
-        if (xhr.status === 404) { await showError(`Promoción ${id} no encontrada`); resolve(null); }
-        else { await showError(`Error al obtener la promoción ${id}: ${xhr.status}`); reject(xhr); }
-      }
-    });
-  });
-};
-
-export const updatePromotion = async (promotion: Promotion): Promise<void> => {
-  if (!(await confirmAction('¿Actualizar promoción?', `¿Actualizar "${promotion.title}"?`))) return;
-  return new Promise((resolve, reject) => {
-    $.ajax({
-      url: withAuth(`${BASE_URL}/${promotion.idPromotion}`), // <— con auth
-      method: 'PUT',
-      contentType: 'application/json',
-      data: JSON.stringify(promotion),
-      success: async (_d, _s, xhr) => {
-        if (xhr.status === 204) { await showSuccess('Promoción actualizada'); resolve(); }
-        else { await showError(`Error inesperado: ${xhr.status}`); reject(xhr); }
-      },
-      error: async (xhr) => { await showError(`Error al actualizar: ${xhr.status}`); reject(xhr); }
-    });
-  });
-};
-
-export async function updatePromotionWithImage(
-  id: number,
-  title: string,
-  discount: number,
-  startDate: string,
-  endDate: string,
-  image: File
-): Promise<void> {
-  const { email, password } = getAuthCredentials();
-  const url = `${BASE_URL}/with-image-update?email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`;
-
-  const formData = new FormData();
-  formData.append('id', id.toString());
-  formData.append('title', title);
-  formData.append('discount', discount.toString());
-  formData.append('startDate', startDate);
-  formData.append('endDate', endDate);
-  formData.append('image', image);
-
+export const updatePromotionWithImage = async (
+  promotionData: any, // o PromotionFormData extendido con idPromotion
+  imageFile: File | null
+): Promise<boolean> => {
   try {
-    const response = await fetch(url, {
-      method: 'POST',
-      body: formData,
-    });
+    const formData = new FormData();
+    formData.append('idPromotion', promotionData.idPromotion.toString());
+    formData.append('title', promotionData.title);
+    formData.append('discount', promotionData.discount.toString());
+    formData.append('startDate', promotionData.startDate);
+    formData.append('endDate', promotionData.endDate);
 
-    if (!response.ok) {
-      const errorText = await response.text();
-      await showError(`Error al actualizar la promoción: ${errorText || response.statusText}`);
-      throw new Error(errorText || 'Error al actualizar la promoción');
+    if (imageFile) {
+      formData.append('image', imageFile);
     }
 
-    await showSuccess('Promoción actualizada con éxito');
+    return new Promise((resolve) => {
+      $.ajax({
+        url: `${BASE_URL}/update/with-image`,
+        type: 'PUT',
+        data: formData,
+        processData: false,
+        contentType: false,
+        success: async function () {
+          await showSuccess('Promoción actualizada exitosamente');
+          resolve(true);
+        },
+        error: async function (jqXHR) {
+          console.error('Error al actualizar la promoción con imagen:', jqXHR.responseText);
+          await showError(`Error al actualizar promoción: ${jqXHR.status} ${jqXHR.statusText}`);
+          resolve(false);
+        },
+      });
+    });
   } catch (error) {
-    console.error('updatePromotionWithImage error:', error);
-    await showError('Error inesperado al actualizar la promoción');
-    throw error;
+    console.error('Error al actualizar la promoción con imagen:', error);
+    await showError('Error en la conexión. Intente nuevamente.');
+    return false;
   }
-}
+};
 
-*/
-
-/*
-        Importante: no procesar los datos (porque es FormData) y no 
-        establecer contentType (para que el boundary se genere correctamente)
-    */
