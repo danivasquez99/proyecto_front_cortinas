@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DefaultLayout from "../../components/templates/DefaultLayout";
-import { createProduct, createProductWithImage } from "../../services/productService";
+import { createProduct, createProductWithImage } from "../../pages/ProductsPage/productService";
 import "bootstrap/dist/css/bootstrap.min.css";
 
 const NewProducts = () => {
@@ -9,7 +9,7 @@ const NewProducts = () => {
 
   const [form, setForm] = useState({
     name: "",
-    description: "",  // Cambié "details" a "description" para que coincida con createProductWithImage
+    details: "",
     price: "",
     stock: "",
     entryDate: "",
@@ -26,7 +26,9 @@ const NewProducts = () => {
   };
 
   const handleFileChange = (e) => {
-    setImageFile(e.target.files[0] || null);
+    if (e.target.files?.length) {
+      setImageFile(e.target.files[0]);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -40,18 +42,13 @@ const NewProducts = () => {
 
     try {
       if (imageFile) {
-        // Crear producto con imagen
         const success = await createProductWithImage(productData, imageFile);
-        if (!success) {
-          // Aquí puedes manejar el error si quieres
-          return;
-        }
+        if (!success) return;
       } else {
-        // Crear producto sin imagen
         await createProduct(productData);
       }
 
-      setForm({ name: "", description: "", price: "", stock: "", entryDate: "" });
+      setForm({ name: "", details: "", price: "", stock: "", entryDate: "" });
       setImageFile(null);
       navigate("/products/list");
     } catch (error) {
@@ -60,7 +57,7 @@ const NewProducts = () => {
   };
 
   const handleClear = () => {
-    setForm({ name: "", description: "", price: "", stock: "", entryDate: "" });
+    setForm({ name: "", details: "", price: "", stock: "", entryDate: "" });
     setImageFile(null);
   };
 
@@ -79,7 +76,6 @@ const NewProducts = () => {
               </div>
               <div className="card-body">
                 <form onSubmit={handleSubmit}>
-
                   <div className="mb-3">
                     <label htmlFor="name" className="form-label">Nombre del Producto</label>
                     <input
@@ -95,14 +91,14 @@ const NewProducts = () => {
                   </div>
 
                   <div className="mb-3">
-                    <label htmlFor="description" className="form-label">Detalles</label>
+                    <label htmlFor="details" className="form-label">Detalles</label>
                     <input
                       type="text"
                       className="form-control"
-                      id="description"
-                      name="description"
+                      id="details"
+                      name="details"
                       placeholder="Ej: 100% algodón"
-                      value={form.description}
+                      value={form.details}
                       onChange={handleChange}
                     />
                   </div>
@@ -163,7 +159,6 @@ const NewProducts = () => {
                     <button type="button" onClick={handleClear} className="btn btn-warning w-100">Limpiar</button>
                     <button type="button" onClick={handleCancel} className="btn btn-secondary w-100">Cancelar</button>
                   </div>
-
                 </form>
               </div>
             </div>
