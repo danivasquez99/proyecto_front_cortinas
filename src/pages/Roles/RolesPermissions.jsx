@@ -10,20 +10,20 @@ import {
 
 const actions = ["view", "create", "update", "delete"];
 
-// Función para parsear permisos y obtener módulo y acción
+// Función para parsear permisos y obtener acción y módulo
 const parsePermissions = (perms = []) =>
   perms
     .map(p => {
       if (!p.name || !p.name.includes("_")) return null;
-      const [module, actionRaw] = p.name.split("_");
+      const [action, module] = p.name.split("_");
+      if (!action || !module) return null;
       return {
         ...p,
         module,
-        action: actionRaw.toLowerCase()
+        action: action.toLowerCase()
       };
     })
     .filter(Boolean);
-
 
 const RolesPermissions = () => {
   const [roles, setRoles] = useState([]);
@@ -42,9 +42,6 @@ const RolesPermissions = () => {
 
     const parsedPerms = parsePermissions(permsData);
 
-    console.log("Roles cargados:", rolesData);
-    console.log("Permisos totales:", parsedPerms);
-
     setRoles(rolesData);
     setPermissions(parsedPerms);
   };
@@ -60,43 +57,39 @@ const RolesPermissions = () => {
     const rolePerms = parsePermissions(rolePermsRaw || []);
     const allPerms = parsePermissions(allPermsRaw || []);
 
-    console.log(`Permisos del rol ${role.name}:`, rolePerms);
-    console.log("Todos los permisos:", allPerms);
-
     setPermissions(allPerms);
 
     const checkedMap = {};
     allPerms.forEach(p => {
-      checkedMap[`${p.module}_${p.action}`] = rolePerms.some(rp => rp.id === p.id);
+      checkedMap[`${p.action}_${p.module}`] = rolePerms.some(rp => rp.id === p.id);
     });
 
-    console.log("Mapa checked generado:", checkedMap);
     setChecked(checkedMap);
   };
 
-  const handleCheck = (module, action) => {
+  const handleCheck = (action, module) => {
     setChecked(prev => ({
       ...prev,
-      [`${module}_${action}`]: !prev[`${module}_${action}`]
+      [`${action}_${module}`]: !prev[`${action}_${module}`]
     }));
   };
 
   const handleSave = async () => {
-  if (!selectedRole) return;
+    if (!selectedRole) return;
 
-  const selectedPermissionIds = permissions
-    .filter(p => checked[`${p.module}_${p.action}`])
-    .map(p => p.id);
+    const selectedPermissionIds = permissions
+      .filter(p => checked[`${p.action}_${p.module}`])
+      .map(p => p.id);
 
-  try {
-    await updateRolePermissions(selectedRole.id, selectedPermissionIds);
-    await loadData();
-    setSelectedRole(null);
-  } catch (error) {
-    console.error("Error updating permissions:", error);
-    alert("Error updating permissions: " + (error.message || error));
-  }
-};
+    try {
+      await updateRolePermissions(selectedRole.id, selectedPermissionIds);
+      await loadData();
+      setSelectedRole(null);
+    } catch (error) {
+      console.error("Error updating permissions:", error);
+      alert("Error updating permissions: " + (error.message || error));
+    }
+  };
 
   const handleCreateRole = async (e) => {
     e.preventDefault();
@@ -152,21 +145,20 @@ const RolesPermissions = () => {
                       </tr>
                     </thead>
                     <tbody>
-                      {[...new Set(permissions.map(p => p.module))].map(module => (
+                      {[...new Set(permissions.map(p => p.module).filter(Boolean))].map(module => (
                         <tr key={module}>
                           <td>{module}</td>
                           {actions.map(action => {
                             const perm = permissions.find(
                               p => p.module === module && p.action === action
                             );
-                            console.log({module, action, perm, checkedKey: `${module}_${action}`, checkedValue: checked[`${module}_${action}`]});
                             return (
-                              <td key={`${module}_${action}`}>
+                              <td key={`${action}_${module}`}>
                                 {perm ? (
                                   <input
                                     type="checkbox"
-                                    checked={checked[`${module}_${action}`] || false}
-                                    onChange={() => handleCheck(module, action)}
+                                    checked={checked[`${action}_${module}`] || false}
+                                    onChange={() => handleCheck(action, module)}
                                   />
                                 ) : null}
                               </td>

@@ -140,3 +140,111 @@ export const updateRolePermissions = async (roleId: number, permissionIds: numbe
     });
   });
 };
+
+// Editar un rol
+export const updateRole = async (id: number, name: string): Promise<void> => {
+  return new Promise((resolve, reject) => {
+    $.ajax({
+      url: `${BASE_URL}/roles/${id}`,
+      method: 'PUT',
+      contentType: 'application/json',
+      data: JSON.stringify({ name }),
+      success: async () => {
+        await showSuccess('Rol actualizado correctamente');
+        resolve();
+      },
+      error: async (xhr) => {
+        await showError(`Error al actualizar rol: ${xhr.status}`);
+        reject(new Error(`Error updating role: ${xhr.status}`));
+      }
+    });
+  });
+};
+
+// Eliminar un rol
+export const deleteRole = async (id: number): Promise<void> => {
+  const confirmed = await confirmAction(
+    '¿Eliminar rol?',
+    '¿Deseas eliminar este rol? Esta acción no se puede deshacer.'
+  );
+  if (!confirmed) return;
+
+  return new Promise((resolve, reject) => {
+    $.ajax({
+      url: `${BASE_URL}/roles/${id}`,
+      method: 'DELETE',
+      success: async () => {
+        await showSuccess('Rol eliminado correctamente');
+        resolve();
+      },
+      error: async (xhr) => {
+        await showError(`Error al eliminar rol: ${xhr.status}`);
+        reject(new Error(`Error deleting role: ${xhr.status}`));
+      }
+    });
+  });
+};
+
+// Crear un nuevo permiso
+export const createPermission = async (name: string): Promise<void> => {
+  return new Promise((resolve, reject) => {
+    $.ajax({
+      url: `${BASE_URL}/permissions`,
+      method: 'POST',
+      contentType: 'application/json',
+      data: JSON.stringify({ name }),
+      success: async () => {
+        await showSuccess('Permiso creado correctamente');
+        resolve();
+      },
+      error: async (xhr) => {
+        await showError(`Error al crear permiso: ${xhr.status}`);
+        reject(new Error(`Error creating permission: ${xhr.status}`));
+      }
+    });
+  });
+};
+
+// Editar un permiso
+export const updatePermission = async (id: number, name: string): Promise<void> => {
+  return new Promise((resolve, reject) => {
+    $.ajax({
+      url: `${BASE_URL}/permissions/${id}`,
+      method: 'PUT',
+      contentType: 'application/json',
+      data: JSON.stringify({ name }),
+      success: async () => {
+        await showSuccess('Permiso actualizado correctamente');
+        resolve();
+      },
+      error: async (xhr) => {
+        await showError(`Error al actualizar permiso: ${xhr.status}`);
+        reject(new Error(`Error updating permission: ${xhr.status}`));
+      }
+    });
+  });
+};
+
+// Eliminar un permiso
+export const deletePermission = async (id: number): Promise<void> => {
+  const confirmed = await confirmAction(
+    '¿Eliminar permiso?',
+    '¿Deseas eliminar este permiso? Esta acción no se puede deshacer.'
+  );
+  if (!confirmed) return;
+
+  return new Promise((resolve, reject) => {
+    $.ajax({
+      url: `${BASE_URL}/permissions/${id}`,
+      method: 'DELETE',
+      success: async () => {
+        await showSuccess('Permiso eliminado correctamente');
+        resolve();
+      },
+      error: async (xhr) => {
+        await showError(`Error al eliminar permiso: ${xhr.status}`);
+        reject(new Error(`Error deleting permission: ${xhr.status}`));
+      }
+    });
+  });
+};
