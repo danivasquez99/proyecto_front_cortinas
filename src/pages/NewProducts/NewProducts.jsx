@@ -20,7 +20,7 @@ const getTodayDate = () => {
 
   // Función para obtener la fecha de hace un año
   const getMinDate = () => {
-    const today = new Date();
+    const today = new Date();a
     const oneYearAgo = new Date(today.getFullYear() - 1, today.getMonth(), today.getDate());
     return oneYearAgo.toISOString().split('T')[0];
   };

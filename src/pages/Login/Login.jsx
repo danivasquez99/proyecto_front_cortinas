@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import axiosInstance from '../../services/Axios_Instance';
+import axiosInstance from '../../services/xios_Instance';
 import Swal from 'sweetalert2';
 import validator from 'validator';
 import Input from '../../components/atoms/InputUser/Input';

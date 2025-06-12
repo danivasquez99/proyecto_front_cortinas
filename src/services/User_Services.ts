@@ -1,5 +1,5 @@
 // UserService.ts
-import axiosInstance from "./Axios_Instance";
+import axiosInstance from "./xios_Instance";
 import Swal from "sweetalert2";
 
 // Define el tipo de usuario (adáptalo si tienes uno en tu backend o modelo TypeScript)

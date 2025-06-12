@@ -205,25 +205,27 @@ export const createProductWithImage = async (
 // Actualizar producto con imagen
 export async function updateProductWithImage(
   id: number,
-  name: string,
-  description: string,
-  price: number,
-  stock: number = 0,
+  data: {
+    name: string,
+    description: string,
+    price: number,
+    stock?: number,
+  },
   image: File
 ): Promise<void> {
   const url = `${BASE_URL}/with-image-update`;
 
   const formData = new FormData();
   formData.append('id', id.toString());
-  formData.append('name', name);
-  formData.append('description', description);
-  formData.append('price', price.toString());
-  formData.append('stock', stock.toString());
+  formData.append('name', data.name);
+  formData.append('description', data.description);
+  formData.append('price', data.price.toString());
+  formData.append('stock', (data.stock ?? 0).toString());
   formData.append('image', image);
 
   try {
     const response = await fetch(url, {
-      method: 'POST', // según controller
+      method: 'POST',
       body: formData,
     });
 
@@ -240,3 +242,4 @@ export async function updateProductWithImage(
     throw error;
   }
 }
+
