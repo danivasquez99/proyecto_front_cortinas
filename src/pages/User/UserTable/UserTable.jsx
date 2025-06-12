@@ -13,7 +13,7 @@ import EditIcon from '@mui/icons-material/Edit';
 import DeleteIcon from '@mui/icons-material/Delete';
 import TextField from '@mui/material/TextField';
 import { Box } from '@mui/material';
-import { getUsersService, deleteUserService } from "../../../services/User_Services.ts";
+import { fetchUsers, deleteUser } from "../../../services/UserService.ts";
 
 const columns = [
     { id: 'seq', label: 'ID', minWidth: 50 },
@@ -42,7 +42,7 @@ const UserTable = () => {
     }, []);
 
     const fetchAllUsers = () => {
-        getUsersService(0, 1000)
+        fetchUsers(0, 1000)
             .then(response => {
                 console.log('API response:', response);
                 if (response && Array.isArray(response.data)) {

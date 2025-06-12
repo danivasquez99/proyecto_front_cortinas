@@ -17,11 +17,18 @@ import EditOrder from './pages/EditOrders/EditOrders';
 import NewOrder from './pages/NewOrder/NewOrder';
 
 import RolesPermissions from './pages/RolesPermissions/RolesPermissions';
-import Login from './pages/Login/Login';
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+//import Login from './pages/Login/Login';
 
-import UserForm from './pages/User/UserForm/UserForm';
-import UserTable from './pages/User/UserTable/UserTable';
+//import UserForm from './pages/User/UserForm/UserForm';
+//import UserTable from './pages/User/UserTable/UserTable';
+
+import ListPromotions from './pages/PromotionPages/ListPromotions/ListPromotions';
+import CreatePromotion from './pages/PromotionPages/CreatePromotion/CreatePromotion';
+import EditPromotion from './pages/PromotionPages/EditPromotion/EditPromotion';
+
+import ListUsers from './pages/UserPages/ListUsers/ListUsers';
+import CreateUser from './pages/UserPages/CreateUser/CreateUser'
+import EditUser from './pages/UserPages/EditUser/EditUser';
 
 function App() {
   return (
@@ -46,10 +53,14 @@ function App() {
         <Route path="/orders/new" element={<NewOrder />} />
 
         <Route path="/rolesPermissions" element={<RolesPermissions />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/add-user" element={<UserForm />} />
-        <Route path="/list-users" element={<UserTable />} />
-        <Route path="/update-user/:id" element={<UserForm />} />
+
+        <Route path="/users/list" element={<ListUsers />} />
+        <Route path="/users/create" element={<CreateUser />} />
+        <Route path="/users/edit/:idUser" element={<EditUser />} />
+
+        <Route path="/promotions/list" element={<ListPromotions />} />
+        <Route path="/promotions/create" element={<CreatePromotion />} />
+        <Route path="/promotions/edit/:idPromotion" element={<EditPromotion />} />
       </Routes>
     </BrowserRouter>
   );
