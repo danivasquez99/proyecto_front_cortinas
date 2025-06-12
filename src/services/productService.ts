@@ -25,8 +25,8 @@ const showSuccess = async (text: string) => {
     theme: 'success',
     title: 'Éxito',
     text,
-    duration: 2000,
-    position: 'top-right'
+    duration: 300,
+    position: 'center'
   });
 };
 
@@ -76,11 +76,20 @@ export const getProductById = async (id: number): Promise<Product | null> => {
     $.ajax({
       url: `${BASE_URL}/${id}`,
       method: 'GET',
-      success: async (data) => { await showSuccess(`Producto ${id} obtenido`); resolve(data); },
+      success: async (data) => {
+        await showSuccess(`Producto "${data.name}" obtenido`);
+        resolve(data);
+      },
       error: async (xhr) => {
-        if (xhr.status === 404) { await showError(`Producto ${id} no encontrado`); resolve(null); }
-        else { await showError(`Error al obtener producto ${id}: ${xhr.status}`); reject(xhr); }
+        if (xhr.status === 404) {
+          await showError(`Producto no encontrado`);
+          resolve(null);
+        } else {
+          await showError(`Error al obtener producto: ${xhr.status}`);
+          reject(xhr);
+        }
       }
+
     });
   });
 };
@@ -108,7 +117,7 @@ export const updateProduct = async (product: Product): Promise<void> => {
   if (!(await confirmAction('¿Actualizar producto?', `¿Actualizar "${product.name}"?`))) return;
   return new Promise((resolve, reject) => {
     $.ajax({
-      url: `${BASE_URL}/${product.id}`, 
+      url: `${BASE_URL}/${product.id}`,
       method: 'PUT',
       contentType: 'application/json',
       data: JSON.stringify(product),
@@ -123,7 +132,12 @@ export const updateProduct = async (product: Product): Promise<void> => {
 
 /** Eliminar */
 export const deleteProduct = async (id: number): Promise<void> => {
-  if (!(await confirmAction('¿Eliminar producto?', `¿Eliminar ID ${id}?`))) return;
+  // Primero obtener el producto por ID
+  const product = await getProductById(id);
+  if (!product) return; // ya se muestra mensaje en getProductById
+
+  if (!(await confirmAction('¿Eliminar producto?', `¿Eliminar "${product.name}"?`))) return;
+
   return new Promise((resolve, reject) => {
     $.ajax({
       url: `${BASE_URL}/${id}`,
@@ -136,6 +150,15 @@ export const deleteProduct = async (id: number): Promise<void> => {
     });
   });
 };
+
+function formatDateToBackend(isoDate: string | number | Date) {
+  var date = new Date(isoDate);
+  var day = String(date.getDate()).padStart(2, '0');
+  var month = String(date.getMonth() + 1).padStart(2, '0');
+  var year = date.getFullYear();
+  return day + '-' + month + '-' + year;
+}
+
 
 // Crear producto con imagen
 export const createProductWithImage = async (
@@ -150,6 +173,7 @@ export const createProductWithImage = async (
     if (productData.stock !== undefined) {
       formData.append('stock', productData.stock.toString());
     }
+    formData.append('entryDate', formatDateToBackend(productData.entryDate));
     formData.append('image', imageFile);
 
     return new Promise((resolve) => {
@@ -176,6 +200,7 @@ export const createProductWithImage = async (
     return false;
   }
 };
+
 
 // Actualizar producto con imagen
 export async function updateProductWithImage(

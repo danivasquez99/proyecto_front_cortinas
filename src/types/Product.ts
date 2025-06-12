@@ -14,6 +14,7 @@ export interface ProductFormData {
   description: string;
   price: number;
   stock?: number;
+  entryDate: string;
 }
 
 export interface ProductWithImageRequest {
