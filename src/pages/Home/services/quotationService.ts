@@ -1,3 +1,6 @@
+import { loadLuminaScript } from '../../../utils/lumina';
+declare function msg(options: any): void;
+
 export type Quotation = {
   idQuotation: number;
   description: string;
@@ -8,6 +11,28 @@ export type Quotation = {
 
 const API_URL = "http://localhost:8080/api/quotations";
 
+const showError = async (message: string) => {
+  // Asegurarse de que el script de Lumina se haya cargado
+  if (typeof msg === 'undefined') {
+    console.log("Cargando Lumina...");
+    await loadLuminaScript(); // Esperamos que Lumina se cargue si no está disponible
+    console.log("Lumina cargado correctamente");
+  }
+  
+  // Asegurándonos de que 'msg' esté disponible
+  if (typeof msg !== 'undefined') {
+    msg({
+      theme: 'error',
+      title: 'Error',
+      text: message,
+      duration: 3000,
+      position: 'center'
+    });
+  } else {
+    console.error("Lumina no se ha cargado correctamente.");
+  }
+};
+
 // Obtener todas las cotizaciones
 export const fetchQuotations = async (): Promise<Quotation[]> => {
   try {
@@ -16,6 +41,7 @@ export const fetchQuotations = async (): Promise<Quotation[]> => {
     return await response.json(); // Devuelve todas las cotizaciones
   } catch (error) {
     console.error("Error al cargar cotizaciones:", error);
+    await showError("Error al cargar cotizaciones.");
     return [];
   }
 };
@@ -27,11 +53,14 @@ export const deleteQuotation = async (id: number): Promise<void> => {
       method: "DELETE",
     });
     if (!response.ok) throw new Error("Error al eliminar cotización");
+    await showError("Cotización eliminada con éxito.");
   } catch (error) {
     console.error("Error al eliminar cotización:", error);
+    await showError("Error al eliminar la cotización.");
   }
 };
 
+// Crear una nueva cotización
 // Crear una nueva cotización
 export const createQuotation = async (
   quotation: Omit<Quotation, "idQuotation">
@@ -43,12 +72,19 @@ export const createQuotation = async (
       body: JSON.stringify(quotation),
     });
     if (!response.ok) throw new Error("Error al crear cotización");
-    return await response.json(); // Devuelve la cotización creada
+    const createdQuotation = await response.json(); // Devuelve la cotización creada
+
+    // Eliminar la llamada a showError para evitar que se muestre el mensaje de éxito en Lumina
+    // await showError("Cotización creada con éxito.");
+
+    return createdQuotation;
   } catch (error) {
     console.error("Error al crear cotización:", error);
+    await showError("Error al crear la cotización.");
     throw error;
   }
 };
+
 
 // Actualizar una cotización existente
 export const updateQuotation = async (
@@ -62,9 +98,12 @@ export const updateQuotation = async (
       body: JSON.stringify(quotation),
     });
     if (!response.ok) throw new Error("Error al actualizar cotización");
-    return await response.json(); // Devuelve la cotización actualizada
+    const updatedQuotation = await response.json(); // Devuelve la cotización actualizada
+    await showError("Cotización actualizada con éxito.");
+    return updatedQuotation;
   } catch (error) {
     console.error("Error al actualizar cotización:", error);
+    await showError("Error al actualizar la cotización.");
     throw error;
   }
 };

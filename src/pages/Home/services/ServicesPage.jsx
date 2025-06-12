@@ -19,33 +19,27 @@ const ServicesPage = () => {
     <>
       <NavbarServicios />
 
-      <div className="services-container">
+      <div className="services-container relative">
+        {/* Título "Nuestros Servicios" */}
         <h2 className="text-2xl font-bold text-[#7a0000] px-8 mt-8 mb-4">Nuestros Servicios</h2>
 
-        <div className="services-grid">
-          {services.map((service) => (
-            <ServiceCard
-              key={service.id}
-              name={service.name}
-              description={service.description}
-              estimatedCost={service.estimatedCost}
-              estimatedDuration={service.estimatedDuration}
-              imageUrl={service.imageUrl}
-              onClick={() => {
-                console.log("Servicio solicitado:", service.name);
-              }}
-            />
-          ))}
-        </div>
-
-        {/* 🔴 Botón rojo al final */}
-        <div className="flex justify-end px-8 mt-8">
-          <button
-            onClick={() => navigate('/services/admin')}
-            className="bg-[#7a0000] hover:bg-[#5c0000] text-white font-semibold py-2 px-4 rounded shadow"
-          >
-            Administrar Servicios
-          </button>
+        {/* Contenedor para los servicios, centrado en la página */}
+        <div className="services-grid-container">
+          <div className="services-grid">
+            {services.map((service) => (
+              <ServiceCard
+                key={service.id}
+                name={service.name}
+                description={service.description}
+                estimatedCost={service.estimatedCost}
+                estimatedDuration={service.estimatedDuration}
+                imageUrl={service.imageUrl}
+                onClick={() => {
+                  console.log("Servicio solicitado:", service.name);
+                }}
+              />
+            ))}
+          </div>
         </div>
       </div>
     </>

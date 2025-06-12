@@ -7,6 +7,7 @@ import "./style.css";
 import logo from "../../../components/atoms/Image/logomasnombre.png";
 import { useNavigate } from "react-router-dom";
 import { createQuotation } from "./quotationService";
+
 const QuotationPage = () => {
   const [materials, setMaterials] = useState([]);
   const [selectedMaterial, setSelectedMaterial] = useState(null);
@@ -21,15 +22,30 @@ const QuotationPage = () => {
     fetchMaterials().then(setMaterials);
   }, []);
 
+  // Fallback sencillo de alerta nativa
+  const showError = (message) => {
+    window.alert(message);
+  };
+
   const handleAddWindow = () => {
     const parsedWidth = parseFloat(width);
     const parsedHeight = parseFloat(height);
 
-    if (!selectedMaterial || !color || isNaN(parsedWidth) || isNaN(parsedHeight)) return;
+    if (!selectedMaterial) {
+      showError("Por favor, seleccione un material antes de agregar una ventana.");
+      return;
+    }
+    if (!color) {
+      showError("Debe seleccionar un color para la ventana.");
+      return;
+    }
+    if (isNaN(parsedWidth) || isNaN(parsedHeight) || parsedWidth <= 0 || parsedHeight <= 0) {
+      showError("Debe ingresar valores válidos para el ancho y alto.");
+      return;
+    }
 
     const area = parsedWidth * parsedHeight;
     const price = area * selectedMaterial.pricePerM2;
-
     const newWindow = {
       materialName: selectedMaterial.name,
       color,
@@ -44,42 +60,40 @@ const QuotationPage = () => {
     setHeight("");
   };
 
-  const handleGeneratePDF = async () => {
-  // Primero, crea la cotización en la base de datos
+const handleGeneratePDF = async () => {
+  if (windows.length === 0) {
+    showError("Debe agregar al menos una ventana para generar la cotización.");
+    return;
+  }
+
   try {
     const newQuotation = {
-      description: "Cotización generada automáticamente por el usuario 1", // Descripción predeterminada
-      status: "pendiente", // Estado de la cotización
-      estimatedTotal: approximateTotal, // Total calculado en el formulario
-      userId: 1, // ID del usuario (por defecto, puede cambiar si es necesario)
+      description: "Cotización generada automáticamente por el usuario 1",
+      status: "pendiente",
+      estimatedTotal: approximateTotal,
+      userId: 1,
     };
 
-    // Llamada al servicio para crear la cotización en la base de datos
-    await createQuotation(newQuotation); // Esto guarda la cotización
+    await createQuotation(newQuotation);
 
-    // Luego, generas el PDF como ya lo haces
+    // Aquí mostramos la alerta nativa de éxito
+    window.alert("Cotizacion generada con exito");
+
     const doc = new jsPDF();
+    doc.setFillColor(124, 0, 0);
+    doc.rect(0, 0, 210, 30, "F");
+    doc.addImage(logo, "PNG", 10, 5, 20, 20);
 
-    // Generar el PDF (esto es tal como lo tenías antes)
-    doc.setFillColor(124, 0, 0); // Rojo oscuro
-    doc.rect(0, 0, 210, 30, 'F'); // Fondo del encabezado
-
-    // Logo en el encabezado
-    doc.addImage(logo, 'PNG', 10, 5, 20, 20);
-
-    // Título y texto
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(18);
     doc.setFont("helvetica", "bold");
     doc.text("Cortinas DecoPococí", 35, 18);
 
-    // Contenido del PDF
     doc.setTextColor(0);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(12);
     doc.text("Cotización automática aproximada", 14, 40);
 
-    // Tabla de materiales
     autoTable(doc, {
       startY: 75,
       head: [["Material", "Color", "Ancho (m)", "Alto (m)", "Precio estimado"]],
@@ -97,84 +111,71 @@ const QuotationPage = () => {
         fontStyle: "bold",
         halign: "center",
       },
-      bodyStyles: {
-        halign: "center",
-      },
-      alternateRowStyles: {
-        fillColor: [245, 245, 245],
-      },
+      bodyStyles: { halign: "center" },
+      alternateRowStyles: { fillColor: [245, 245, 245] },
     });
 
-    // Total al final
     doc.setFontSize(12);
     doc.setFont("helvetica", "bold");
-    doc.text(`Total Aproximado: c${approximateTotal.toFixed(2)}`, 14, doc.lastAutoTable.finalY + 10);
-
-    // Guardar el PDF
+    doc.text(
+      `Total Aproximado: c${approximateTotal.toFixed(2)}`,
+      14,
+      doc.lastAutoTable.finalY + 10
+    );
     doc.save("cotizacion_decopococi.pdf");
   } catch (error) {
     console.error("Error al crear la cotización:", error);
+    showError("Error al generar la cotización en PDF.");
   }
 };
+
 
   return (
     <DefaultLayout>
       <div className="container my-4">
-        {/* Botones de administración arriba a la derecha */}
         <div className="d-flex justify-content-between align-items-center mb-3">
           <h1 className="h3">Servicio de Cotización</h1>
-          <div style={{ marginRight: '20px' }}>
-            <button
-              className="btn"
-              style={{ backgroundColor: '#7C0000', color: 'white' }}
-              onClick={() => navigate('/QuotationActive')}
-            >
-              Administrar Cotizaciones Activas
-            </button>
-            <button
-              className="btn"
-              style={{ backgroundColor: '#7C0000', color: 'white', marginLeft: '10px' }}
-              onClick={() => navigate('/adminMaterial')}
-            >
-              Administrar Materia Prima
-            </button>
-          </div>
         </div>
 
-        {/* Sección WhatsApp */}
         <div className="header-service mb-4 text-center">
-          <div className="header-description">
-            <p>
-              Muchas gracias por estar interesado en nuestros productos, para una cotización humana y personalizada presione el siguiente botón para contactar con un agente de ventas vía WhatsApp.
-            </p>
-            <a
-              className="btn"
-              href="https://wa.me/50686714763"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ fontSize: "18px", padding: "15px 40px", backgroundColor: '#7C0000', color: 'white' }}
-            >
-              Contactar agente (WhatsApp)
-            </a>
-          </div>
+          <p>
+            Muchas gracias por estar interesado en nuestros productos, para una
+            cotización humana y personalizada presione el siguiente botón
+            para contactar con un agente de ventas vía WhatsApp.
+          </p>
+          <a
+            className="btn"
+            href="https://wa.me/50686714763"
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              fontSize: "18px",
+              padding: "15px 40px",
+              backgroundColor: "#7C0000",
+              color: "white",
+            }}
+          >
+            Contactar agente (WhatsApp)
+          </a>
         </div>
 
-        {/* Línea de separación */}
         <hr style={{ border: "1px solid #ccc", marginBottom: "20px" }} />
 
-        {/* Formulario de cotización */}
-        <h2>Cotización automática APROXIMADA (solo cortinas de tela, para otros productos contactar por whatsapp)</h2>
+        <h2>
+          Cotización automática APROXIMADA (solo cortinas de tela, para otros
+          productos contactar por whatsapp)
+        </h2>
 
         <div className="mb-3">
           <label className="form-label">Material:</label>
           <select
             className="form-select"
+            value={selectedMaterial?.id || ""}
             onChange={(e) => {
-              const material = materials.find((m) => m.id === parseInt(e.target.value));
-              setSelectedMaterial(material || null);
+              const mat = materials.find((m) => m.id === parseInt(e.target.value));
+              setSelectedMaterial(mat || null);
               setColor("");
             }}
-            value={selectedMaterial?.id || ""}
           >
             <option value="">Seleccione un material</option>
             {materials.map((mat) => (
@@ -231,7 +232,7 @@ const QuotationPage = () => {
 
             <button
               className="btn"
-              style={{ backgroundColor: '#7C0000', color: 'white', marginTop: '10px' }}
+              style={{ backgroundColor: "#7C0000", color: "white", marginTop: 10 }}
               onClick={handleAddWindow}
             >
               Agregar ventana
@@ -243,7 +244,7 @@ const QuotationPage = () => {
         <ul>
           {windows.map((win, i) => (
             <li key={i} className="d-flex align-items-center gap-2">
-              {win.materialName} -
+              {win.materialName} –{" "}
               <span
                 style={{
                   display: "inline-block",
@@ -254,7 +255,7 @@ const QuotationPage = () => {
                   border: "1px solid #000",
                 }}
                 title={win.color}
-              />
+              />{" "}
               | {win.width}m x {win.height}m = ₡{win.price.toFixed(2)}
             </li>
           ))}
@@ -266,8 +267,9 @@ const QuotationPage = () => {
 
         <button
           className="btn"
-          style={{ backgroundColor: '#7C0000', color: 'white' }}
+          style={{ backgroundColor: "#7C0000", color: "white" }}
           onClick={handleGeneratePDF}
+          disabled={windows.length === 0}
         >
           Generar cotización
         </button>
