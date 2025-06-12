@@ -1,0 +1,132 @@
+import React, { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import DefaultLayout from '../../../components/templates/DefaultLayout';
+import Table from '../../../components/organisms/Table/Table';
+import ActionButtons from '../../../components/molecules/ActionButtons/ActionButtons';
+import 'bootstrap/dist/css/bootstrap.min.css';
+import './style.css';
+import { fetchPromotions } from '../../../services/PromotionService';
+
+const ListPromotions = () => {
+
+    const [promotions, setPromotions] = useState([]);
+    const [searchTerm, setSearchTerm] = useState('');
+    const [filteredPromotions, setFilteredPromotions] = useState([]);
+    const navigate = useNavigate();
+    /*
+        Valores para el manejo de la paginación
+    */
+    const [page, setPage] = useState(0);
+    const itemsPerPage = 5;
+    const pagedPromotions = filteredPromotions.slice(page * itemsPerPage, (page + 1) * itemsPerPage);
+    const hasPrev = page > 0;
+    const hasNext = (page + 1) * itemsPerPage < filteredPromotions.length;
+
+    const promotionColumns = [
+        '#',
+        'Título',
+        'Descuento',
+        'Fecha de inicio',
+        'Fecha de fin',
+        'Fecha de creación',
+        'Imagen',
+        'Acciones'
+    ];
+
+    const loadPromotions = async () => {
+        const result = await fetchPromotions();
+        setPromotions(result);
+        setFilteredPromotions(result);
+    };
+
+    useEffect(() => {
+        loadPromotions();
+    }, []);
+
+    const handleSearchPromotions = () => {
+        const filtered = promotions.filter(p =>
+            p.title.toLowerCase().includes(searchTerm.toLowerCase())
+        );
+        setFilteredPromotions(filtered);
+        setPage(0);
+    };
+
+    const promotionData = pagedPromotions.map((promotion, index) => [
+        page * itemsPerPage + index + 1,
+        promotion.title,
+        promotion.discount.toString() ?? 'N/A',
+        promotion.startDate ?? 'N/A',
+        promotion.endDate ?? 'N/A',
+        promotion.creationDate ?? 'N/A',
+        promotion.imageUrl ? (
+            <img
+                src={promotion.imageUrl}
+                alt={promotion.title}
+                style={{ width: '60px', height: '60px', objectFit: 'cover', borderRadius: '8px' }}
+            />
+        ) : (
+            <span>Sin imagen</span>
+        ),
+        <ActionButtons
+            key={promotion.idPromotion}
+            id={promotion.idPromotion}
+            type="promotions"
+            onSuccess={loadPromotions}
+        />
+    ]);
+
+    return (
+        <DefaultLayout>
+            <div className="container py-4">
+                <div className="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+                    <h1 className="h3 m-0">Lista de Promociones</h1>
+
+                    <div className="d-flex gap-2">
+                        <input
+                            type="text"
+                            className="form-control"
+                            placeholder="Buscar promoción..."
+                            value={searchTerm}
+                            onChange={(e) => setSearchTerm(e.target.value)}
+                        />
+                        <button className="btn btn-secondary" onClick={handleSearchPromotions}>
+                            Buscar
+                        </button>
+                        <button
+                            type="button"
+                            className="btn btn-primary px-4"
+                            style={{ minWidth: '200px' }}
+                            onClick={() => navigate('/promotions/create')}
+                        >
+                            <i className="bi bi-plus-lg me-2" />
+                            Agregar Promoción
+                        </button>
+                    </div>
+                </div>
+
+                {promotionData.length === 0 ? (
+                    <p className="text-center mt-4">No se encontraron promociones</p>
+                ) : (
+                    <Table columns={promotionColumns} data={promotionData} />
+                )}
+
+
+                <div className="d-flex justify-content-between align-items-center mt-3">
+                    {hasPrev ? (
+                        <button className="btn btn-outline-primary" onClick={() => setPage(page - 1)}>
+                            &larr; Anterior
+                        </button>
+                    ) : <div />}
+                    <span>Página {page + 1} de {Math.ceil(filteredPromotions.length / itemsPerPage)}</span>
+                    {hasNext ? (
+                        <button className="btn btn-outline-primary" onClick={() => setPage(page + 1)}>
+                            Siguiente &rarr;
+                        </button>
+                    ) : <div />}
+                </div>
+            </div>
+        </DefaultLayout>
+    );
+}
+
+export default ListPromotions;

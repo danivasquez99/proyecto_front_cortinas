@@ -89,6 +89,7 @@ const ListOrder = () => {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
+              
             />
             <button className="btn btn-secondary" onClick={handleSearch}>
               Buscar

@@ -2,22 +2,9 @@
 import $ from 'jquery';
 import { loadLuminaScript } from '../utils/lumina';
 import { Product, ProductFormData } from '../types/Product';
-import { getAuthCredentials } from './authService';
 
-function withAuth(url: string): string {
-  const { email, password } = getAuthCredentials();
-  const qp = `?email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`;
-  return url + qp;
-}
+// Declare msg as a global variable provided by Lumina
 declare function msg(options: any): void;
-
-declare global {
-  interface Window {
-    _luminaConfirmResolve?: (ans: boolean) => void;
-  }
-}
-const { email, password } = getAuthCredentials();
-
 
 const BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080/api/products';
 
@@ -70,7 +57,7 @@ const confirmAction = async (title: string, text: string): Promise<boolean> => {
 export const getAllProducts = async (): Promise<Product[]> => {
   return new Promise((resolve, reject) => {
     $.ajax({
-      url: `${BASE_URL}?email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`,
+      url: BASE_URL,
       method: 'GET',
       success: async (data) => {
         await showSuccess('Productos cargados correctamente');
@@ -83,10 +70,11 @@ export const getAllProducts = async (): Promise<Product[]> => {
     });
   });
 };
+
 export const getProductById = async (id: number): Promise<Product | null> => {
   return new Promise((resolve, reject) => {
     $.ajax({
-      url: withAuth(`${BASE_URL}/${id}`),  // <— con withAuth
+      url: `${BASE_URL}/${id}`,
       method: 'GET',
       success: async (data) => { await showSuccess(`Producto ${id} obtenido`); resolve(data); },
       error: async (xhr) => {
@@ -102,7 +90,7 @@ export const createProduct = async (product: Product): Promise<void> => {
   if (!(await confirmAction('¿Crear producto?', `¿Deseas crear "${product.name}"?`))) return;
   return new Promise((resolve, reject) => {
     $.ajax({
-      url: withAuth(BASE_URL),  // <— con auth
+      url: BASE_URL,
       method: 'POST',
       contentType: 'application/json',
       data: JSON.stringify(product),
@@ -120,12 +108,12 @@ export const updateProduct = async (product: Product): Promise<void> => {
   if (!(await confirmAction('¿Actualizar producto?', `¿Actualizar "${product.name}"?`))) return;
   return new Promise((resolve, reject) => {
     $.ajax({
-      url: withAuth(`${BASE_URL}/${product.id}`), // <— con auth
+      url: `${BASE_URL}/${product.id}`, 
       method: 'PUT',
       contentType: 'application/json',
       data: JSON.stringify(product),
       success: async (_d, _s, xhr) => {
-        if (xhr.status === 204) { await showSuccess('Producto actualizado'); resolve(); }
+        if (xhr.status === 200) { await showSuccess('Producto actualizado'); resolve(); }
         else { await showError(`Error inesperado: ${xhr.status}`); reject(xhr); }
       },
       error: async (xhr) => { await showError(`Error al actualizar: ${xhr.status}`); reject(xhr); }
@@ -138,7 +126,7 @@ export const deleteProduct = async (id: number): Promise<void> => {
   if (!(await confirmAction('¿Eliminar producto?', `¿Eliminar ID ${id}?`))) return;
   return new Promise((resolve, reject) => {
     $.ajax({
-      url: withAuth(`${BASE_URL}/${id}`),  // <— con auth
+      url: `${BASE_URL}/${id}`,
       method: 'DELETE',
       success: async (_d, _s, xhr) => {
         if (xhr.status === 204) { await showSuccess('Producto eliminado'); resolve(); }
@@ -149,44 +137,33 @@ export const deleteProduct = async (id: number): Promise<void> => {
   });
 };
 
-//crear producto con imagen
-// Método para crear un producto con imagen
+// Crear producto con imagen
 export const createProductWithImage = async (
   productData: ProductFormData,
   imageFile: File
 ): Promise<boolean> => {
   try {
-    const { email, password } = getAuthCredentials();
-    
-    // Crear FormData para enviar datos multipart (incluida la imagen)
     const formData = new FormData();
     formData.append('name', productData.name);
     formData.append('description', productData.description);
     formData.append('price', productData.price.toString());
-    
-    // Stock es opcional
     if (productData.stock !== undefined) {
       formData.append('stock', productData.stock.toString());
     }
-    
-    // Añadir imagen y credenciales
     formData.append('image', imageFile);
-    formData.append('email', email);
-    formData.append('password', password);
-    
-    // Utilizando jQuery para consistencia con el resto del código
+
     return new Promise((resolve) => {
       $.ajax({
         url: `${BASE_URL}/with-image`,
         type: 'POST',
         data: formData,
-        processData: false,  // Importante: no procesar los datos (porque es FormData)
-        contentType: false,  // Importante: no establecer contentType (para que el boundary se genere correctamente)
-        success: async function() {
+        processData: false,
+        contentType: false,
+        success: async () => {
           await showSuccess('Producto creado exitosamente');
           resolve(true);
         },
-        error: async function(jqXHR) {
+        error: async (jqXHR) => {
           console.error('Error al crear producto con imagen:', jqXHR.responseText);
           await showError(`Error al crear producto: ${jqXHR.status} ${jqXHR.statusText}`);
           resolve(false);
@@ -208,8 +185,7 @@ export async function updateProductWithImage(
   stock: number = 0,
   image: File
 ): Promise<void> {
-  const { email, password } = getAuthCredentials();
-  const url = `${BASE_URL}/with-image-update?email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`;
+  const url = `${BASE_URL}/with-image-update`;
 
   const formData = new FormData();
   formData.append('id', id.toString());
@@ -221,7 +197,7 @@ export async function updateProductWithImage(
 
   try {
     const response = await fetch(url, {
-      method: 'POST', // según tu controller usas @PostMapping
+      method: 'POST', // según controller
       body: formData,
     });
 

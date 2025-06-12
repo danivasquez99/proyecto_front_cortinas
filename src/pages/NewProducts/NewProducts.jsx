@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DefaultLayout from "../../components/templates/DefaultLayout";
-import { createProduct, createProductWithImage } from "../../services/productService";
+import { createProduct, createProductWithImage } from "../../pages/ProductsPage/productService";
 import "bootstrap/dist/css/bootstrap.min.css";
 
 const NewProducts = () => {
@@ -26,7 +26,9 @@ const NewProducts = () => {
   };
 
   const handleFileChange = (e) => {
-    setImageFile(e.target.files[0] || null);
+    if (e.target.files?.length) {
+      setImageFile(e.target.files[0]);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -40,18 +42,13 @@ const NewProducts = () => {
 
     try {
       if (imageFile) {
-        // Crear producto con imagen
         const success = await createProductWithImage(productData, imageFile);
-        if (!success) {
-          // Aquí puedes manejar el error si quieres
-          return;
-        }
+        if (!success) return;
       } else {
-        // Crear producto sin imagen
         await createProduct(productData);
       }
 
-      setForm({ name: "", description: "", price: "", stock: "", entryDate: "" });
+      setForm({ name: "", details: "", price: "", stock: "", entryDate: "" });
       setImageFile(null);
       navigate("/products/list");
     } catch (error) {
@@ -60,7 +57,7 @@ const NewProducts = () => {
   };
 
   const handleClear = () => {
-    setForm({ name: "", description: "", price: "", stock: "", entryDate: "" });
+    setForm({ name: "", details: "", price: "", stock: "", entryDate: "" });
     setImageFile(null);
   };
 

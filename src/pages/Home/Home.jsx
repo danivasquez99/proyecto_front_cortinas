@@ -1,26 +1,71 @@
+// src/pages/Home/Home.jsx
 import DefaultLayout from "../../components/templates/DefaultLayout";
 import CardsSection from "../../components/organisms/CardsSection/CardsSection";
-import { useEffect, useState } from "react";
-import productData from '../../Pruebas_data/products.json';
-import { Link } from 'react-router-dom';
-import Button from "../../components/atoms/Button/Button"; // ajustá la ruta si es distinta
+import SectionEditorModal from "../../components/organisms/EditorModal/SectionEditorModal";
 
-import './style.css';
+import { useEffect, useState } from "react";
+import { fetchProducts } from "../ProductsPage/productService";
+import { loadSections, saveSections } from "../../utils/sectionStorage";
+
+import "./style.css";
 
 const Home = () => {
   const [products, setProducts] = useState([]);
+  const [sections, setSections] = useState([]);
+
+  const [selectedSection, setSelectedSection] = useState(null);
+  const [isEditorOpen, setIsEditorOpen] = useState(false);
 
   useEffect(() => {
-    setProducts(productData.products);
+    fetchProducts().then(setProducts);
+    const savedSections = loadSections();
+    setSections(savedSections);
   }, []);
+
+  const handleEditSection = (sectionId) => {
+    const sec = sections.find((s) => s.id === sectionId);
+    setSelectedSection(sec);
+    setIsEditorOpen(true);
+  };
+
+  const handleSaveSection = (updatedSection) => {
+    const updatedSections = sections.map((s) =>
+      s.id === updatedSection.id ? updatedSection : s
+    );
+    setSections(updatedSections);
+    saveSections(updatedSections);
+  };
 
   return (
     <DefaultLayout>
-     
+      {sections.map((section) => (
+        <CardsSection
+          key={section.id}
+          sectionId={section.id}
+          title={
+            <>
+              {section.title}
+              <button
+                onClick={() => handleEditSection(section.id)}
+                className="btn btn-sm btn-outline-primary ms-2"
+              >
+                ✏️
+              </button>
+            </>
+          }
+          subtitle={section.subtitle}
+          highlighted={section.highlighted}
+          items={products.filter((p) => section.productIds.includes(p.idProduct))}
+        />
+      ))}
 
-      <CardsSection items={products} title="Últimos productos" subtitle="Novedades de productos" />
-      <CardsSection items={[...products].reverse()} highlighted title="Destacados" subtitle="Mejores ofertas" />
-      <CardsSection items={products} title="Ofertas" subtitle="Productos rebajados por temporadas" />
+      <SectionEditorModal
+        visible={isEditorOpen}
+        onClose={() => setIsEditorOpen(false)}
+        section={selectedSection}
+        allProducts={products}
+        onSave={handleSaveSection}
+      />
     </DefaultLayout>
   );
 };
