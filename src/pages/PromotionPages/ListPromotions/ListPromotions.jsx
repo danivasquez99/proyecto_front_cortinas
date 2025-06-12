@@ -1,22 +1,20 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DefaultLayout from '../../../components/templates/DefaultLayout';
-import ActionButtons from '../../../components/molecules/ActionButtons/ActionButtons';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './style.css';
 import { fetchPromotions, deletePromotion } from '../../../services/PromotionService';
 
 const ListPromotions = () => {
-
     const [promotions, setPromotions] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [filteredPromotions, setFilteredPromotions] = useState([]);
-    const [page, setPage] = useState(0);
-    const itemsPerPage = 5;
     const navigate = useNavigate();
     /*
         Valores para el manejo de la paginación
     */
+    const [page, setPage] = useState(0);
+    const itemsPerPage = 5;
     const hasPrev = page > 0;
     const hasNext = (page + 1) * itemsPerPage < filteredPromotions.length;
     const pagedPromotions = filteredPromotions.slice(
@@ -42,6 +40,7 @@ const ListPromotions = () => {
         setPage(0);
     };
 
+    /*
     const promotionData = pagedPromotions.map((promotion, index) => [
         page * itemsPerPage + index + 1,
         promotion.title,
@@ -65,6 +64,7 @@ const ListPromotions = () => {
             onSuccess={loadPromotions}
         />
     ]);
+    */
 
     const handleDelete = async (idPromotion) => {
         try {
@@ -122,7 +122,7 @@ const ListPromotions = () => {
                             {pagedPromotions.length === 0 ? (
                                 <tr>
                                     <td colSpan={5} className="text-center">
-                                        No se encontraron promociones
+                                        No se encontraron promociones registradas
                                     </td>
                                 </tr>
                             ) : (
@@ -150,7 +150,6 @@ const ListPromotions = () => {
                                             ) : (
                                                 <span>Sin imagen</span>
                                             )}
-
                                         </td>
                                         <td>
                                             <button
@@ -159,13 +158,13 @@ const ListPromotions = () => {
                                                     navigate(`/promotions/edit/${promotion.idPromotion}`)
                                                 }
                                             >
-                                                Editar
+                                                <i className="fas fa-edit me-1"></i> Editar
                                             </button>
                                             <button
                                                 className="btn btn-sm btn-outline-danger"
                                                 onClick={() => handleDelete(promotion.idPromotion)}
                                             >
-                                                Eliminar
+                                                <i className="fas fa-trash-alt me-1"></i> Eliminar
                                             </button>
                                         </td>
                                     </tr>

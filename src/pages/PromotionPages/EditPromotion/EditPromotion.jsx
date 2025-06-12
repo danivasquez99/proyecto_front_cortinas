@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import DefaultLayout from '../../../components/templates/DefaultLayout';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import { getPromotionById, updatePromotionWithImage } from '../../../services/PromotionService';
+import { getPromotionById, updatePromotion, updatePromotionWithImage } from '../../../services/PromotionService';
 
 const EditPromotion = () => {
   const navigate = useNavigate();
@@ -67,7 +67,13 @@ const EditPromotion = () => {
     };
 
     try {
-      await updatePromotionWithImage(promotionData, imageFile);
+      if (imageFile) {
+        const success = await updatePromotionWithImage(promotionData, imageFile);
+        if (!success) return;
+      } else {
+        await updatePromotion(promotionData);
+      }
+      
       navigate("/promotions/list");
     } catch (error) {
       console.error("Error actualizando la promoción:", error);

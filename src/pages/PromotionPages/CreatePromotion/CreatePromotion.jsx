@@ -35,6 +35,21 @@ const CreatePromotion = () => {
     }
   };
 
+  const handleClear = () => {
+    setForm({
+      title: "",
+      discount: "",
+      startDate: "",
+      endDate: ""
+    });
+    setImageFile(null);
+    setPreviewUrl("");
+  };
+
+  const handleCancel = () => {
+    navigate("/promotions/list");
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -54,6 +69,7 @@ const CreatePromotion = () => {
         await createPromotion(promotionData);
       }
 
+      // handleClear();
       setForm({ title: "", discount: "", startDate: "", endDate: "" });
       setImageFile(null);
       setPreviewUrl("");
@@ -63,16 +79,6 @@ const CreatePromotion = () => {
     }
   };
 
-  const handleClear = () => {
-    setForm({ title: "", discount: "", startDate: "", endDate: "" });
-    setImageFile(null);
-    setPreviewUrl("");
-  };
-
-  const handleCancel = () => {
-    navigate("/promotions/list");
-  };
-
   return (
     <DefaultLayout>
       <div className="container mt-5">
@@ -80,7 +86,7 @@ const CreatePromotion = () => {
           <div className="col-10 col-md-6">
             <div className="card shadow-sm mx-auto">
               <div className="card-header bg-primary text-white">
-                <h2 className="mb-0">Registrar Nueva Promoción</h2>
+                <h2 className="mb-0">Registrar nueva promoción</h2>
               </div>
               <div className="card-body">
                 <form onSubmit={handleSubmit}>
