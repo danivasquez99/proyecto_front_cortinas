@@ -8,7 +8,7 @@ const ServiceCard = (props) => {
   const handleNavigation = () => {
     const serviceName = props.name.toLowerCase();
 
-    if (serviceName.includes("cotizar")) {
+    if (serviceName.includes("cotización")) {
       navigate("/services/quotation");
     } else if (serviceName.includes("mantenimiento")) {
       navigate("/services/maintenance");

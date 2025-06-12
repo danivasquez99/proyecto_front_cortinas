@@ -1,3 +1,40 @@
-body {
-    font-family: sans-serif;
+.btn-danger {
+  background-color: #9C0000;
+  border-color: #9C0000;
+  font-size: 1.1rem;
+  padding: 0.6rem 1.2rem;
+  border-radius: 0.5rem;
+  transition: all 0.3s ease;
+  font-weight: 600;
+}
+
+.btn-danger:hover {
+  background-color: #b80000;
+  border-color: #b80000;
+  transform: scale(1.05);
+}
+
+h1 {
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 3rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: #9C0000;
+}
+
+h5 {
+  font-family: 'Segoe UI', sans-serif;
+  font-size: 1.5rem;
+  color: #555;
+}
+
+p {
+  font-size: 1.2rem;
+  line-height: 1.8;
+  color: #333;
+}
+
+strong {
+  color: #000;
+  font-weight: 600;
 }

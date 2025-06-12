@@ -6,12 +6,12 @@ import MaintenancePage from './pages/Home/services/MaintenancePage';
 import CarpetingPage from './pages/Home/services/CarpetingPage';
 import InteriorDesignPage from './pages/Home/services/InteriorDesignPage';
 import AdminServicesPage from './pages/Home/services/AdminServicesPage';
-
+import MaterialsAdminPage from './pages/Home/services/MaterialsAdminPage';
 import ProductsPage from './pages/ProductsPage/ProductsPage';
 import ListProduts from './pages/ListProducts/ListProducts';
 import EditProduts from './pages/EditProducts/EditProducts';
 import NewProducts from './pages/NewProducts/NewProducts';
-
+import QuotationActive from './pages/Home/services/QuotationActive';
 import ListOrder from './pages/ListOrder/ListOrder';
 import EditOrder from './pages/EditOrders/EditOrders';
 import NewOrder from './pages/NewOrder/NewOrder';
@@ -23,6 +23,11 @@ import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 import UserForm from './pages/User/UserForm/UserForm';
 import UserTable from './pages/User/UserTable/UserTable';
 
+<<<<<<< HEAD
+=======
+import About from './pages/About/About';
+
+>>>>>>> c65a4856407f82a0423a37eaed7b9706c0c3899f
 function App() {
   return (
     <BrowserRouter>
@@ -35,7 +40,9 @@ function App() {
         <Route path="/services/interior-design" element={<InteriorDesignPage />} />
         <Route path="/services/admin" element={<AdminServicesPage />} />
         <Route path="/products" element={<ProductsPage />} />
-
+        <Route path="/adminMaterial" element={<MaterialsAdminPage/>}/>
+        <Route path="/QuotationActive" element={<QuotationActive/>}/>
+        
         {/* Ruta va a CRUD */}
         <Route path="/products/list" element={<ListProduts />} />
         <Route path="/products/edit/:id" element={<EditProduts />} />
