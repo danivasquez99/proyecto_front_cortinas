@@ -9,11 +9,11 @@ const CardsSection = ({
   subtitle,
   items = [],
   highlighted = false,
-  onEdit = null, // Nueva prop
-  sectionId = null, // Nueva prop
+  onEdit = null,
+  sectionId = null,
 }) => {
   const [page, setPage] = useState(0);
-  const itemsPerPage = 5;
+  const itemsPerPage = 4;
   const sectionClasses = classnames("p-4", {
     "bg-highlight": highlighted,
     "bg-white": !highlighted,
@@ -37,17 +37,17 @@ const CardsSection = ({
         )}
       </div>
 
-      <div className="d-flex align-items-center">
+      <div className="d-flex align-items-center mt-4">
         {hasPrev ? (
           <button
-            className="btn btn-outline-custom me-2"
+            className="btn btn-outline-custom me-3"
             onClick={() => setPage(page - 1)}
             aria-label="Anterior"
           >
             &larr;
           </button>
         ) : (
-          <div style={{ width: "40px", marginRight: "0.5rem" }} />
+          <div style={{ width: "40px", marginRight: "1rem" }} />
         )}
 
         <div
@@ -55,9 +55,10 @@ const CardsSection = ({
             display: "flex",
             justifyContent: "center",
             flexWrap: "nowrap",
-            gap: "1rem",
+            gap: "3rem",
             flexGrow: 1,
             overflowX: "auto",
+            paddingBottom: "32px",
           }}
         >
           {pagedItems.map((item) => (
@@ -67,23 +68,29 @@ const CardsSection = ({
                 flex: "0 0 auto",
                 width: "18%",
                 minWidth: "150px",
+                padding: "20px",
+                display: "flex",
+                flexDirection: "column",
+                height: "100%",
               }}
             >
-              <ProductCard {...item} />
+              <div style={{ flex: 1, display: "flex", flexDirection: "column" }}>
+                <ProductCard {...item} />
+              </div>
             </div>
           ))}
         </div>
 
         {hasNext ? (
           <button
-            className="btn btn-outline-custom ms-2"
+            className="btn btn-outline-custom ms-3"
             onClick={() => setPage(page + 1)}
             aria-label="Siguiente"
           >
             &rarr;
           </button>
         ) : (
-          <div style={{ width: "40px", marginLeft: "0.5rem" }} />
+          <div style={{ width: "40px", marginLeft: "1rem" }} />
         )}
       </div>
     </section>

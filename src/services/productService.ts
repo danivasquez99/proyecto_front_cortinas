@@ -111,24 +111,50 @@ export const createProduct = async (product: Product): Promise<void> => {
     });
   });
 };
+export const updateProduct = async (
+  id: number,
+  data: {
+    name: string,
+    description: string,
+    price: number,
+    stock?: number,
+    imageUrl?: string,
+  }
+): Promise<void> => {
+  if (!(await confirmAction('¿Actualizar producto?', `¿Actualizar "${data.name}"?`))) return;
 
-/** Actualizar */
-export const updateProduct = async (product: Product ): Promise<void> => {
-  if (!(await confirmAction('¿Actualizar producto?', `¿Actualizar "${product.name}"?`))) return;
+  const updatedProduct = {
+    id,
+    name: data.name,
+    description: data.description,
+    price: data.price,
+    stock: data.stock ?? 0,
+    imageUrl: data.imageUrl?.trim() || 'https://static.vecteezy.com/system/resources/previews/022/059/000/non_2x/no-image-available-icon-vector.jpg'
+  };
+
   return new Promise((resolve, reject) => {
     $.ajax({
-      url: `${BASE_URL}/${product.id}`,
+      url: `${BASE_URL}/${id}`,
       method: 'PUT',
       contentType: 'application/json',
-      data: JSON.stringify(product),
+      data: JSON.stringify(updatedProduct),
       success: async (_d, _s, xhr) => {
-        if (xhr.status === 200) { await showSuccess('Producto actualizado'); resolve(); }
-        else { await showError(`Error inesperado: ${xhr.status}`); reject(xhr); }
+        if (xhr.status === 200) {
+          await showSuccess('Producto actualizado');
+          resolve();
+        } else {
+          await showError(`Error inesperado: ${xhr.status}`);
+          reject(xhr);
+        }
       },
-      error: async (xhr) => { await showError(`Error al actualizar: ${xhr.status}`); reject(xhr); }
+      error: async (xhr) => {
+        await showError(`Error al actualizar: ${xhr.status}`);
+        reject(xhr);
+      }
     });
   });
 };
+
 
 /** Eliminar */
 export const deleteProduct = async (id: number): Promise<void> => {
