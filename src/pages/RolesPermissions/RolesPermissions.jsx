@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import DefaultLayout from "../../components/templates/DefaultLayout";
+import Swal from "sweetalert2";
 import {
   getAllRoles,
   createRole,
@@ -12,6 +13,15 @@ import {
   updatePermission,
   deletePermission
 } from "../../services/rolePermissionService";
+
+const showError = (msg) => {
+  Swal.fire({
+    icon: "error",
+    title: "Error",
+    text: msg,
+    confirmButtonColor: "#d33"
+  });
+};
 
 const actions = ["view", "create", "update", "delete"];
 
@@ -95,7 +105,7 @@ const RolesPermissions = () => {
       setSelectedRole(null);
     } catch (error) {
       console.error("Error updating permissions:", error);
-      alert("Error updating permissions: " + (error.message || error));
+      showError("Error updating permissions: " + (error.message || error));
     }
   };
 
@@ -104,7 +114,7 @@ const RolesPermissions = () => {
     e.preventDefault();
     const exists = roles.some(r => r.name.trim().toLowerCase() === newRoleName.trim().toLowerCase());
     if (exists) {
-      alert("Ya existe un rol con ese nombre.");
+      showError("Ya existe un rol con ese nombre.");
       return;
     }
     await createRole(newRoleName.trim());
@@ -123,7 +133,7 @@ const RolesPermissions = () => {
       r => r.name.trim().toLowerCase() === editRoleName.trim().toLowerCase() && r.id !== editingRole.id
     );
     if (exists) {
-      alert("Ya existe un rol con ese nombre.");
+      showError("Ya existe un rol con ese nombre.");
       return;
     }
     await updateRole(editingRole.id, editRoleName.trim());
@@ -150,14 +160,14 @@ const RolesPermissions = () => {
   const handleCreatePermission = async (e) => {
     e.preventDefault();
     if (!permisoRegex.test(newPermissionName.trim())) {
-      alert("El nombre del permiso debe tener el formato modulo_accion.");
+      showError("El nombre del permiso debe tener el formato modulo_accion.");
       return;
     }
     const exists = permissions.some(
       p => p.name.trim().toLowerCase() === newPermissionName.trim().toLowerCase()
     );
     if (exists) {
-      alert("Ya existe un permiso con ese nombre.");
+      showError("Ya existe un permiso con ese nombre.");
       return;
     }
     await createPermission(newPermissionName.trim());
@@ -173,14 +183,14 @@ const RolesPermissions = () => {
   const handleUpdatePermission = async (e) => {
     e.preventDefault();
     if (!permisoRegex.test(editPermissionName.trim())) {
-      alert("El nombre del permiso debe tener el formato modulo_accion.");
+      showError("El nombre del permiso debe tener el formato modulo_accion.");
       return;
     }
     const exists = permissions.some(
       p => p.name.trim().toLowerCase() === editPermissionName.trim().toLowerCase() && p.id !== editingPermission.id
     );
     if (exists) {
-      alert("Ya existe un permiso con ese nombre.");
+      showError("Ya existe un permiso con ese nombre.");
       return;
     }
     await updatePermission(editingPermission.id, editPermissionName.trim());
@@ -274,7 +284,7 @@ const RolesPermissions = () => {
                 <input
                   type="text"
                   className="form-control"
-                  placeholder="Nuevo permiso"
+                  placeholder="Nuevo permiso (modulo_accion)"
                   value={newPermissionName}
                   onChange={e => setNewPermissionName(e.target.value)}
                   required

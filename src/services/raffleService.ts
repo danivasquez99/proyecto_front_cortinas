@@ -1,16 +1,18 @@
+import { Raffle } from '../types/Raffle';
+
 const BASE_URL = "http://localhost:8080/api/raffle";
 
-export const getAllRaffles = async () => {
+export const getAllRaffles = async (): Promise<Raffle[]> => {
   const res = await fetch(BASE_URL);
-  return await res.json();
+  return await res.json() as Raffle[];
 };
 
-export const getRaffleById = async (id) => {
+export const getRaffleById = async (id: number): Promise<Raffle> => {
   const res = await fetch(`${BASE_URL}/${id}`);
-  return await res.json();
+  return await res.json() as Raffle;
 };
 
-export const createRaffle = async (raffle) => {
+export const createRaffle = async (raffle: Raffle): Promise<void> => {
   await fetch(BASE_URL, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -18,7 +20,7 @@ export const createRaffle = async (raffle) => {
   });
 };
 
-export const updateRaffle = async (id, raffle) => {
+export const updateRaffle = async (id: number, raffle: Raffle): Promise<void> => {
   await fetch(`${BASE_URL}/${id}`, {
     method: "PUT",
     headers: { "Content-Type": "application/json" },
@@ -26,6 +28,6 @@ export const updateRaffle = async (id, raffle) => {
   });
 };
 
-export const deleteRaffle = async (id) => {
+export const deleteRaffle = async (id: number): Promise<void> => {
   await fetch(`${BASE_URL}/${id}`, { method: "DELETE" });
 };

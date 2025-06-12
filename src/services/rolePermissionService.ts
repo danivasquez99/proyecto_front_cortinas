@@ -1,5 +1,7 @@
 import $ from 'jquery';
 import { loadLuminaScript } from '../utils/lumina';
+import { Role } from '../types/Role';
+import { Permission } from '../types/Permission';
 
 declare function msg(options: any): void;
 
@@ -51,12 +53,12 @@ const confirmAction = async (title: string, text: string): Promise<boolean> => {
 };
 
 // Obtener todos los roles
-export const getAllRoles = async (): Promise<any[]> => {
+export const getAllRoles = async (): Promise<Role[]> => {
   return new Promise((resolve, reject) => {
     $.ajax({
       url: `${BASE_URL}/roles`,
       method: 'GET',
-      success: resolve,
+      success: (data: Role[]) => resolve(data),
       error: async (xhr) => {
         await showError(`Error al obtener roles: ${xhr.status}`);
         reject(new Error(`Error fetching roles: ${xhr.status}`));
@@ -86,12 +88,12 @@ export const createRole = async (name: string): Promise<void> => {
 };
 
 // Obtener todos los permisos
-export const getAllPermissions = async (): Promise<any[]> => {
+export const getAllPermissions = async (): Promise<Permission[]> => {
   return new Promise((resolve, reject) => {
     $.ajax({
       url: `${BASE_URL}/permissions`,
       method: 'GET',
-      success: resolve,
+      success: (data: Permission[]) => resolve(data),
       error: async (xhr) => {
         await showError(`Error al obtener permisos: ${xhr.status}`);
         reject(new Error(`Error fetching permissions: ${xhr.status}`));
@@ -101,12 +103,12 @@ export const getAllPermissions = async (): Promise<any[]> => {
 };
 
 // Obtener permisos asignados a un rol (detallados)
-export const getPermissionsByRole = async (roleId: number): Promise<any[]> => {
+export const getPermissionsByRole = async (roleId: number): Promise<Permission[]> => {
   return new Promise((resolve, reject) => {
     $.ajax({
       url: `${BASE_URL}/role-permissions/role/${roleId}/permissions`,
       method: 'GET',
-      success: resolve,
+      success: (data: Permission[]) => resolve(data),
       error: async (xhr) => {
         await showError(`Error al obtener permisos del rol: ${xhr.status}`);
         reject(new Error(`Error fetching role permissions: ${xhr.status}`));
