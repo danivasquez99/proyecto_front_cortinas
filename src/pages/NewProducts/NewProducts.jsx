@@ -7,15 +7,35 @@ import "bootstrap/dist/css/bootstrap.min.css";
 const NewProducts = () => {
   const navigate = useNavigate();
 
+  // Función para obtener la fecha de hoy en formato DD-MM-YYYY
+const getTodayDate = () => {
+  const today = new Date();
+  const day = String(today.getDate()).padStart(2, '0');
+  const month = String(today.getMonth() + 1).padStart(2, '0');
+  const year = today.getFullYear();
+  return `${year}-${month}-${day}`;
+};
+
+
+
+  // Función para obtener la fecha de hace un año
+  const getMinDate = () => {
+    const today = new Date();
+    const oneYearAgo = new Date(today.getFullYear() - 1, today.getMonth(), today.getDate());
+    return oneYearAgo.toISOString().split('T')[0];
+  };
+
   const [form, setForm] = useState({
     name: "",
-    description: "",  // Cambié "details" a "description" para que coincida con createProductWithImage
+    description: "",
     price: "",
     stock: "",
-    entryDate: "",
+    entryDate: getTodayDate(), // Fecha de hoy por defecto
   });
 
   const [imageFile, setImageFile] = useState(null);
+  const [imageError, setImageError] = useState("");
+  const [imagePreview, setImagePreview] = useState(null);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -26,11 +46,60 @@ const NewProducts = () => {
   };
 
   const handleFileChange = (e) => {
-    setImageFile(e.target.files[0] || null);
+    const file = e.target.files[0];
+    setImageError(""); // Limpiar errores previos
+    setImagePreview(null); // Limpiar preview previo
+
+    if (!file) {
+      setImageFile(null);
+      setImagePreview(null);
+      return;
+    }
+
+    // Validar que sea una imagen
+    const validImageTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/bmp'];
+
+    if (!validImageTypes.includes(file.type)) {
+      setImageError("Por favor selecciona solo archivos de imagen (JPG, PNG, GIF, WebP, BMP)");
+      e.target.value = ""; // Limpiar el input
+      setImageFile(null);
+      setImagePreview(null);
+      return;
+    }
+
+    // Validar tamaño máximo (opcional - 5MB)
+    const maxSize = 5 * 1024 * 1024; // 5MB
+    if (file.size > maxSize) {
+      setImageError("La imagen es demasiado grande. Máximo 5MB permitido.");
+      e.target.value = ""; // Limpiar el input
+      setImageFile(null);
+      setImagePreview(null);
+      return;
+    }
+
+    // Si la validación pasa, crear el preview
+    setImageFile(file);
+
+    // Crear URL para el preview
+    const reader = new FileReader();
+    reader.onload = (event) => {
+      setImagePreview(event.target.result);
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Validar que la fecha no sea futura
+    const selectedDate = new Date(form.entryDate);
+    const today = new Date();
+    today.setHours(23, 59, 59, 999); // Permitir hasta el final del día de hoy
+
+    if (selectedDate > today) {
+      alert("La fecha de ingreso no puede ser futura. Solo se permiten fechas de hoy o anteriores.");
+      return;
+    }
 
     const productData = {
       ...form,
@@ -43,7 +112,6 @@ const NewProducts = () => {
         // Crear producto con imagen
         const success = await createProductWithImage(productData, imageFile);
         if (!success) {
-          // Aquí puedes manejar el error si quieres
           return;
         }
       } else {
@@ -51,8 +119,16 @@ const NewProducts = () => {
         await createProduct(productData);
       }
 
-      setForm({ name: "", description: "", price: "", stock: "", entryDate: "" });
+      setForm({
+        name: "",
+        description: "",
+        price: "",
+        stock: "",
+        entryDate: getTodayDate() // Resetear a fecha de hoy
+      });
       setImageFile(null);
+      setImageError("");
+      setImagePreview(null);
       navigate("/products/list");
     } catch (error) {
       console.error(error);
@@ -60,8 +136,21 @@ const NewProducts = () => {
   };
 
   const handleClear = () => {
-    setForm({ name: "", description: "", price: "", stock: "", entryDate: "" });
+    setForm({
+      name: "",
+      description: "",
+      price: "",
+      stock: "",
+      entryDate: getTodayDate() // Resetear a fecha de hoy
+    });
     setImageFile(null);
+    setImageError("");
+    setImagePreview(null);
+    // Limpiar el input de archivo
+    const fileInput = document.getElementById('image');
+    if (fileInput) {
+      fileInput.value = '';
+    }
   };
 
   const handleCancel = () => {
@@ -143,7 +232,13 @@ const NewProducts = () => {
                       name="entryDate"
                       value={form.entryDate}
                       onChange={handleChange}
+                      min={getMinDate()} // Fecha mínima: hace un año
+                      max={getTodayDate()} // Fecha máxima: hoy
+                      required
                     />
+                    <div className="form-text">
+                      Solo se permiten fechas desde hace un año hasta hoy.
+                    </div>
                   </div>
 
                   <div className="mb-3">
@@ -153,9 +248,43 @@ const NewProducts = () => {
                       className="form-control"
                       id="image"
                       name="image"
-                      accept="image/*"
+                      accept="image/jpeg,image/jpg,image/png,image/gif,image/webp,image/bmp"
                       onChange={handleFileChange}
                     />
+                    <div className="form-text">
+                      Formatos permitidos: JPG, PNG, GIF, WebP, BMP. Tamaño máximo: 5MB.
+                    </div>
+                    {imageError && (
+                      <div className="alert alert-danger mt-2 py-2">
+                        {imageError}
+                      </div>
+                    )}
+                    {imageFile && !imageError && (
+                      <div className="alert alert-success mt-2 py-2">
+                        Imagen seleccionada: {imageFile.name}
+                      </div>
+                    )}
+
+                    {/* Vista previa de la imagen */}
+                    {imagePreview && !imageError && (
+                      <div className="mt-3">
+                        <label className="form-label">Vista previa:</label>
+                        <div className="border rounded p-2 bg-light">
+                          <img
+                            src={imagePreview}
+                            alt="Vista previa del producto"
+                            className="img-fluid rounded shadow-sm"
+                            style={{
+                              maxHeight: '200px',
+                              maxWidth: '100%',
+                              objectFit: 'contain',
+                              display: 'block',
+                              margin: '0 auto'
+                            }}
+                          />
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   <div className="d-flex justify-content-between gap-2 mt-4">

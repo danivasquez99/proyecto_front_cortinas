@@ -69,8 +69,8 @@ export const getOrderById = async (id: number): Promise<Order | null> => {
         msg({
           theme: 'success',
           title: '¡Éxito!',
-          text: `Orden ${id} obtenida`,
-          duration: 3000,
+          text: `Orden obtenida`,
+          duration: 300,
           position: 'center',
         });
         resolve(data);
@@ -102,11 +102,10 @@ export const getOrderById = async (id: number): Promise<Order | null> => {
 };
 
 export const createOrder = async (order: Order): Promise<void> => {
-  // Aquí no tienes customerName, así que solo confirmamos sin nombre cliente
-  const confirmed = await confirmLumina(
-    'Crear orden',
-    `¿Deseas crear la orden con ID ${order.idOrder}?`
-  );
+const confirmed = await confirmLumina(
+  'Crear orden',
+  `¿Deseas crear la orden?`
+);
   if (!confirmed) return;
 
   return new Promise((resolve, reject) => {
@@ -155,7 +154,7 @@ export const createOrder = async (order: Order): Promise<void> => {
 export const updateOrder = async (order: Order): Promise<void> => {
   const confirmed = await confirmLumina(
     'Actualizar orden',
-    `¿Deseas actualizar la orden ID ${order.idOrder}?`
+    `¿Deseas actualizar la orden?`
   );
   if (!confirmed) return;
 
@@ -205,7 +204,7 @@ export const updateOrder = async (order: Order): Promise<void> => {
 export const deleteOrder = async (id: number): Promise<void> => {
   const confirmed = await confirmLumina(
     'Eliminar orden',
-    `¿Estás seguro de que deseas eliminar la orden con ID ${id}?`
+    `¿Estás seguro de que deseas eliminar la orden ?`
   );
   if (!confirmed) return;
 
