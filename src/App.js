@@ -18,16 +18,11 @@ import NewOrder from './pages/NewOrder/NewOrder';
 
 import RolesPermissions from './pages/RolesPermissions/RolesPermissions';
 import Login from './pages/Login/Login';
-import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
+//import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 
 import UserForm from './pages/User/UserForm/UserForm';
 import UserTable from './pages/User/UserTable/UserTable';
 
-<<<<<<< HEAD
-=======
-import About from './pages/About/About';
-
->>>>>>> c65a4856407f82a0423a37eaed7b9706c0c3899f
 function App() {
   return (
     <BrowserRouter>
@@ -57,6 +52,11 @@ function App() {
         <Route path="/add-user" element={<UserForm />} />
         <Route path="/list-users" element={<UserTable />} />
         <Route path="/update-user/:id" element={<UserForm />} />
+
+        <Route path="/raffles/list" element={<ListRaffles />} />
+        <Route path="/raffles/new" element={<FormRaffle />} />
+        <Route path="/raffles/edit/:id" element={<FormRaffle />} />
+        
       </Routes>
     </BrowserRouter>
   );
