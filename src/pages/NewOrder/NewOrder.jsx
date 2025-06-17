@@ -1,7 +1,8 @@
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import DefaultLayout from "../../components/templates/DefaultLayout";
 import { createOrder } from "../../services/orderService";
+import { getUserList, User } from "../../services/User_Services";
 import "bootstrap/dist/css/bootstrap.min.css";
 
 // Hoy
@@ -23,9 +24,25 @@ const NewOrder = () => {
     total: "",
   });
 
+  const [users, setUsers] = useState([]);
+  const [adminId, setAdminId] = useState("");
+  const [clientId, setClientId] = useState("");
+
+  useEffect(() => {
+    const loadUsers = async () => {
+      try {
+        const userList = await getUserList();
+        setUsers(userList);
+      } catch (error) {
+        console.error("Error al cargar usuarios:", error);
+      }
+    };
+    loadUsers();
+  }, []);
+
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm(prev => ({
+    setForm((prev) => ({
       ...prev,
       [name]: value,
     }));
@@ -55,7 +72,6 @@ const NewOrder = () => {
       return;
     }
 
-    // Validación: la fecha estimada no debe ser más de 1 año después de la fecha de orden
     const oneYearLater = new Date(orderDate);
     oneYearLater.setFullYear(orderDate.getFullYear() + 1);
 
@@ -64,13 +80,11 @@ const NewOrder = () => {
       return;
     }
 
-    // Validación: no puede ser anterior
     if (estimatedDate < orderDate) {
       alert("La fecha estimada de entrega no puede ser anterior a la fecha de orden.");
       return;
     }
 
-    // Convertir fechas a ISO
     const orderPayload = {
       status: form.status,
       orderDate: orderDate.toISOString(),
@@ -86,10 +100,12 @@ const NewOrder = () => {
         estimatedDeliveryDate: "",
         total: "",
       });
+      setAdminId("");
+      setClientId("");
       navigate("/order/list");
     } catch (error) {
       console.error("Error creando orden:", error);
-      alert(`Error al crear la orden: ${error.message || 'Por favor intente nuevamente'}`);
+      alert(`Error al crear la orden: ${error.message || "Por favor intente nuevamente"}`);
     }
   };
 
@@ -100,20 +116,20 @@ const NewOrder = () => {
       estimatedDeliveryDate: "",
       total: "",
     });
+    setAdminId("");
+    setClientId("");
   };
 
   const handleCancel = () => {
     navigate("/order/list");
   };
 
-  // Fechas límite para fecha estimada
   const maxEstimatedDelivery = form.orderDate
     ? new Date(new Date(form.orderDate).setFullYear(new Date(form.orderDate).getFullYear() + 1))
     : null;
   const maxEstimatedDeliveryStr = maxEstimatedDelivery
     ? maxEstimatedDelivery.toISOString().split("T")[0]
     : "";
-
   const minEstimatedDeliveryStr = form.orderDate ? form.orderDate : "";
 
   return (
@@ -127,6 +143,45 @@ const NewOrder = () => {
               </div>
               <div className="card-body">
                 <form onSubmit={handleSubmit}>
+
+                  {/* Asignar Admin */}
+                  <div className="mb-3">
+                    <label htmlFor="adminId" className="form-label">Asignar Admin</label>
+                    <select
+                      className="form-select"
+                      id="adminId"
+                      name="adminId"
+                      value={adminId}
+                      onChange={(e) => setAdminId(e.target.value)}
+                    >
+                      <option value="">-- Selecciona un Admin --</option>
+                      {users.map((user) => (
+                        <option key={user.idUser} value={user.idUser}>
+                          {user.name} ({user.email})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {/* Asignar Cliente */}
+                  <div className="mb-3">
+                    <label htmlFor="clientId" className="form-label">Asignar Cliente</label>
+                    <select
+                      className="form-select"
+                      id="clientId"
+                      name="clientId"
+                      value={clientId}
+                      onChange={(e) => setClientId(e.target.value)}
+                    >
+                      <option value="">-- Selecciona un Cliente --</option>
+                      {users.map((user) => (
+                        <option key={user.idUser} value={user.idUser}>
+                          {user.name} ({user.email})
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
                   {/* Estado */}
                   <div className="mb-3">
                     <label htmlFor="status" className="form-label">Estado</label>
@@ -200,6 +255,7 @@ const NewOrder = () => {
                     <button type="button" onClick={handleClear} className="btn btn-warning w-100">Limpiar</button>
                     <button type="button" onClick={handleCancel} className="btn btn-secondary w-100">Cancelar</button>
                   </div>
+
                 </form>
               </div>
             </div>

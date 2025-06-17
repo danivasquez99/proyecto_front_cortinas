@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import DefaultLayout from "../../components/templates/DefaultLayout";
 import { createProduct, createProductWithImage } from "../../services/productService";
 import "bootstrap/dist/css/bootstrap.min.css";
+import { formatCRC } from '../../utils/format';
 
 const NewProducts = () => {
   const navigate = useNavigate();
@@ -215,7 +216,13 @@ const NewProducts = () => {
                       onChange={handleChange}
                       required
                     />
+                    {form.price && (
+                      <div className="form-text text-success">
+                        Precio Final: {formatCRC(Number(form.price))}
+                      </div>
+                    )}
                   </div>
+
 
                   <div className="mb-3">
                     <label htmlFor="stock" className="form-label">Cantidad en stock</label>

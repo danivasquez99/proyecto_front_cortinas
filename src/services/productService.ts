@@ -60,7 +60,6 @@ export const getAllProducts = async (): Promise<Product[]> => {
       url: BASE_URL,
       method: 'GET',
       success: async (data) => {
-        await showSuccess('Productos cargados correctamente');
         resolve(data);
       },
       error: async (xhr) => {
