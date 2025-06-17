@@ -1,4 +1,3 @@
-
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Home from './pages/Home/Home';
 import ServicesPage from './pages/Home/services/ServicesPage';
@@ -17,13 +16,12 @@ import ListOrder from './pages/ListOrder/ListOrder';
 import EditOrder from './pages/EditOrders/EditOrders';
 import NewOrder from './pages/NewOrder/NewOrder';
 
-import Roles from './pages/Roles/RolesPermissions';
-
+import RolesPermissions from './pages/RolesPermissions/RolesPermissions';
 import Login from './pages/Login/Login';
+//import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 
-import ListPromotions from './pages/PromotionPages/ListPromotions/ListPromotions';
-
-import About from './pages/About/About';
+import UserForm from './pages/User/UserForm/UserForm';
+import UserTable from './pages/User/UserTable/UserTable';
 
 function App() {
   return (
@@ -41,7 +39,6 @@ function App() {
         <Route path="/QuotationActive" element={<QuotationActive/>}/>
         
         {/* Ruta va a CRUD */}
-
         <Route path="/products/list" element={<ListProduts />} />
         <Route path="/products/edit/:id" element={<EditProduts />} />
         <Route path="/products/new" element={<NewProducts />} />
@@ -50,10 +47,16 @@ function App() {
         <Route path="/orders/edit/:id" element={<EditOrder />} />
         <Route path="/orders/new" element={<NewOrder />} />
 
+        <Route path="/rolesPermissions" element={<RolesPermissions />} />
         <Route path="/login" element={<Login />} />
+        <Route path="/add-user" element={<UserForm />} />
+        <Route path="/list-users" element={<UserTable />} />
+        <Route path="/update-user/:id" element={<UserForm />} />
 
-        <Route path='/promotions/list' element={<ListPromotions/>} />
-        <Route path="/about" element={<About />} />
+        <Route path="/raffles/list" element={<ListRaffles />} />
+        <Route path="/raffles/new" element={<FormRaffle />} />
+        <Route path="/raffles/edit/:id" element={<FormRaffle />} />
+        
       </Routes>
     </BrowserRouter>
   );

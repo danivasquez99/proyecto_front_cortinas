@@ -1,37 +1,28 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DefaultLayout from '../../../components/templates/DefaultLayout';
-import Table from '../../../components/organisms/Table/Table';
 import ActionButtons from '../../../components/molecules/ActionButtons/ActionButtons';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import './style.css';
-import { fetchPromotions } from '../../../services/PromotionService';
+import { fetchPromotions, deletePromotion } from '../../../services/PromotionService';
 
 const ListPromotions = () => {
 
     const [promotions, setPromotions] = useState([]);
     const [searchTerm, setSearchTerm] = useState('');
     const [filteredPromotions, setFilteredPromotions] = useState([]);
+    const [page, setPage] = useState(0);
+    const itemsPerPage = 5;
     const navigate = useNavigate();
     /*
         Valores para el manejo de la paginación
     */
-    const [page, setPage] = useState(0);
-    const itemsPerPage = 5;
-    const pagedPromotions = filteredPromotions.slice(page * itemsPerPage, (page + 1) * itemsPerPage);
     const hasPrev = page > 0;
     const hasNext = (page + 1) * itemsPerPage < filteredPromotions.length;
-
-    const promotionColumns = [
-        '#',
-        'Título',
-        'Descuento',
-        'Fecha de inicio',
-        'Fecha de fin',
-        'Fecha de creación',
-        'Imagen',
-        'Acciones'
-    ];
+    const pagedPromotions = filteredPromotions.slice(
+        page * itemsPerPage,
+        (page + 1) * itemsPerPage
+    );
 
     const loadPromotions = async () => {
         const result = await fetchPromotions();
@@ -75,6 +66,14 @@ const ListPromotions = () => {
         />
     ]);
 
+    const handleDelete = async (idPromotion) => {
+        try {
+            await deletePromotion(idPromotion);
+            await loadPromotions();
+        } catch (error) {
+            console.error('Error eliminando la promoción:', error);
+        }
+    };
     return (
         <DefaultLayout>
             <div className="container py-4">
@@ -104,12 +103,77 @@ const ListPromotions = () => {
                     </div>
                 </div>
 
-                {promotionData.length === 0 ? (
-                    <p className="text-center mt-4">No se encontraron promociones</p>
-                ) : (
-                    <Table columns={promotionColumns} data={promotionData} />
-                )}
 
+                <div className="table-responsive">
+                    <table className="table table-striped table-bordered">
+                        <thead className="table-dark">
+                            <tr>
+                                <th>#</th>
+                                <th>Titulo</th>
+                                <th>Descuento</th>
+                                <th>Inicio</th>
+                                <th>Fin</th>
+                                <th>Fecha de creación</th>
+                                <th>Imagen</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {pagedPromotions.length === 0 ? (
+                                <tr>
+                                    <td colSpan={5} className="text-center">
+                                        No se encontraron promociones
+                                    </td>
+                                </tr>
+                            ) : (
+                                pagedPromotions.map((promotion, index) => (
+                                    <tr key={`${page}-${index}`}>
+                                        <td>{page * itemsPerPage + index + 1}</td>
+                                        <td>{promotion.title}</td>
+                                        <td>{promotion.discount.toString()}</td>
+                                        <td>
+                                            {new Date(promotion.startDate).toLocaleDateString('es-CR')}
+                                        </td>
+                                        <td>
+                                            {new Date(promotion.endDate).toLocaleDateString('es-CR')}
+                                        </td>
+                                        <td>
+                                            {new Date(promotion.createdAt).toLocaleDateString('es-CR')}
+                                        </td>
+                                        <td>
+                                            {promotion.imageUrl ? (
+                                                <img
+                                                    src={`${promotion.imageUrl}?v=${promotion.updatedAt || Date.now()}`}
+
+                                                    style={{ width: '60px', height: '60px', objectFit: 'cover', borderRadius: '8px' }}
+                                                />
+                                            ) : (
+                                                <span>Sin imagen</span>
+                                            )}
+
+                                        </td>
+                                        <td>
+                                            <button
+                                                className="btn btn-sm btn-outline-secondary me-2"
+                                                onClick={() =>
+                                                    navigate(`/promotions/edit/${promotion.idPromotion}`)
+                                                }
+                                            >
+                                                Editar
+                                            </button>
+                                            <button
+                                                className="btn btn-sm btn-outline-danger"
+                                                onClick={() => handleDelete(promotion.idPromotion)}
+                                            >
+                                                Eliminar
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
+                        </tbody>
+                    </table>
+                </div>
 
                 <div className="d-flex justify-content-between align-items-center mt-3">
                     {hasPrev ? (
