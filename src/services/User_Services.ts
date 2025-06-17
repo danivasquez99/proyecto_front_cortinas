@@ -1,4 +1,5 @@
 // UserService.ts
+// @ts-ignore
 import axiosInstance from "./Axios_Instance";
 import Swal from "sweetalert2";
 

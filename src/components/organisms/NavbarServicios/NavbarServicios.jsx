@@ -14,16 +14,36 @@ const NavbarServicios = () => {
         <span className="navbar-brand-text">Cortinas DecoPococí</span>
       </div>
       <div className="navbar-links">
+        <Link to="/">Inicio</Link>
+        <Link to="/info">Sobre Nosotros</Link>
+        <Link to="/services">Servicios</Link>
 
-        <a href="/">Inicio</a>
-        <a href="/info">Sobre Nosotros</a>
-        <a href="/services">Servicios</a>
-        <a href="/products">Productos</a>
-        <a href="/rolesPermissions">Roles y Permisos</a>
-        <a href="/raffles/list">Sorteos</a>
+        {/* Menú Productos con dropdown */}
+        <div className="nav-item-dropdown">
+          <Link to="/products" className="nav-link-dropdown">
+            Productos ▼
+          </Link>
+          <div className="dropdown-menu">
+            <Link to="/products/list" className="dropdown-item">Listado Productos</Link>
+            <Link to="/products/new" className="dropdown-item">Nuevo Producto</Link>
+            {/* Editar no puesto por id */}
+          </div>
+        </div>
+
+        {/* Menú Órdenes con dropdown */}
+        <div className="nav-item-dropdown">
+          <Link to="/order/list" className="nav-link-dropdown">
+            Órdenes ▼
+          </Link>
+          <div className="dropdown-menu">
+            <Link to="/order/list" className="dropdown-item">Listado Órdenes</Link>
+            <Link to="/orders/new" className="dropdown-item">Nueva Orden</Link>
+          </div>
+        </div>
+
+        <Link to="/rolesPermissions">Roles y Permisos</Link>
+        <Link to="/raffles/list">Sorteos</Link>
       </div>
-
-      
     </nav>
   );
 };

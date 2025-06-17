@@ -16,6 +16,10 @@ import ListOrder from './pages/ListOrder/ListOrder';
 import EditOrder from './pages/EditOrders/EditOrders';
 import NewOrder from './pages/NewOrder/NewOrder';
 
+import ListRaffles from './pages/Raffle/ListRaffle/ListRaffle';
+import FormRaffle from './pages/Raffle/FormRaffle/FormRaffle';
+
+
 import RolesPermissions from './pages/RolesPermissions/RolesPermissions';
 import Login from './pages/Login/Login';
 //import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';

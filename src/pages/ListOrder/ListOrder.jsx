@@ -112,7 +112,7 @@ const ListOrder = () => {
               <tr>
                 <th>#</th>
                 <th>Estado</th>
-                <th>Fecha Creación</th>
+                
                 <th>Total</th>
                 <th>Acciones</th>
               </tr>
@@ -129,9 +129,7 @@ const ListOrder = () => {
                   <tr key={`${page}-${idx}`}>
                     <td>{page * itemsPerPage + idx + 1}</td>
                     <td>{order.status}</td>
-                    <td>
-                      {new Date(order.createdAt).toLocaleDateString('es-CR')}
-                    </td>
+                  
                     <td>₡{order.total.toFixed(2)}</td>
                     <td>
                       <button
