@@ -23,6 +23,9 @@ import Login from './pages/Login/Login';
 import UserForm from './pages/User/UserForm/UserForm';
 import UserTable from './pages/User/UserTable/UserTable';
 
+import ListRaffles from './pages/Raffle/ListRaffle/ListRaffle';
+import FormRaffle from './pages/Raffle/FormRaffle/FormRaffle';
+
 function App() {
   return (
     <BrowserRouter>
