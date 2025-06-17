@@ -25,8 +25,8 @@ const showSuccess = async (text: string) => {
     theme: 'success',
     title: 'Éxito',
     text,
-    duration: 2000,
-    position: 'top-right'
+    duration: 300,
+    position: 'center'
   });
 };
 
@@ -76,11 +76,20 @@ export const getProductById = async (id: number): Promise<Product | null> => {
     $.ajax({
       url: `${BASE_URL}/${id}`,
       method: 'GET',
-      success: async (data) => { await showSuccess(`Producto ${id} obtenido`); resolve(data); },
+      success: async (data) => {
+        await showSuccess(`Producto "${data.name}" obtenido`);
+        resolve(data);
+      },
       error: async (xhr) => {
-        if (xhr.status === 404) { await showError(`Producto ${id} no encontrado`); resolve(null); }
-        else { await showError(`Error al obtener producto ${id}: ${xhr.status}`); reject(xhr); }
+        if (xhr.status === 404) {
+          await showError(`Producto no encontrado`);
+          resolve(null);
+        } else {
+          await showError(`Error al obtener producto: ${xhr.status}`);
+          reject(xhr);
+        }
       }
+
     });
   });
 };
@@ -102,28 +111,59 @@ export const createProduct = async (product: Product): Promise<void> => {
     });
   });
 };
+export const updateProduct = async (
+  id: number,
+  data: {
+    name: string,
+    description: string,
+    price: number,
+    stock?: number,
+    imageUrl?: string,
+  }
+): Promise<void> => {
+  if (!(await confirmAction('¿Actualizar producto?', `¿Actualizar "${data.name}"?`))) return;
 
-/** Actualizar */
-export const updateProduct = async (product: Product): Promise<void> => {
-  if (!(await confirmAction('¿Actualizar producto?', `¿Actualizar "${product.name}"?`))) return;
+  const updatedProduct = {
+    id,
+    name: data.name,
+    description: data.description,
+    price: data.price,
+    stock: data.stock ?? 0,
+    imageUrl: data.imageUrl?.trim() || 'https://static.vecteezy.com/system/resources/previews/022/059/000/non_2x/no-image-available-icon-vector.jpg'
+  };
+
   return new Promise((resolve, reject) => {
     $.ajax({
-      url: `${BASE_URL}/${product.id}`, 
+      url: `${BASE_URL}/${id}`,
       method: 'PUT',
       contentType: 'application/json',
-      data: JSON.stringify(product),
+      data: JSON.stringify(updatedProduct),
       success: async (_d, _s, xhr) => {
-        if (xhr.status === 200) { await showSuccess('Producto actualizado'); resolve(); }
-        else { await showError(`Error inesperado: ${xhr.status}`); reject(xhr); }
+        if (xhr.status === 200) {
+          await showSuccess('Producto actualizado');
+          resolve();
+        } else {
+          await showError(`Error inesperado: ${xhr.status}`);
+          reject(xhr);
+        }
       },
-      error: async (xhr) => { await showError(`Error al actualizar: ${xhr.status}`); reject(xhr); }
+      error: async (xhr) => {
+        await showError(`Error al actualizar: ${xhr.status}`);
+        reject(xhr);
+      }
     });
   });
 };
 
+
 /** Eliminar */
 export const deleteProduct = async (id: number): Promise<void> => {
-  if (!(await confirmAction('¿Eliminar producto?', `¿Eliminar ID ${id}?`))) return;
+  // Primero obtener el producto por ID
+  const product = await getProductById(id);
+  if (!product) return; // ya se muestra mensaje en getProductById
+
+  if (!(await confirmAction('¿Eliminar producto?', `¿Eliminar "${product.name}"?`))) return;
+
   return new Promise((resolve, reject) => {
     $.ajax({
       url: `${BASE_URL}/${id}`,
@@ -136,6 +176,15 @@ export const deleteProduct = async (id: number): Promise<void> => {
     });
   });
 };
+
+function formatDateToBackend(isoDate: string | number | Date) {
+  var date = new Date(isoDate);
+  var day = String(date.getDate()).padStart(2, '0');
+  var month = String(date.getMonth() + 1).padStart(2, '0');
+  var year = date.getFullYear();
+  return day + '-' + month + '-' + year;
+}
+
 
 // Crear producto con imagen
 export const createProductWithImage = async (
@@ -150,6 +199,7 @@ export const createProductWithImage = async (
     if (productData.stock !== undefined) {
       formData.append('stock', productData.stock.toString());
     }
+    formData.append('entryDate', formatDateToBackend(productData.entryDate));
     formData.append('image', imageFile);
 
     return new Promise((resolve) => {
@@ -177,28 +227,31 @@ export const createProductWithImage = async (
   }
 };
 
+
 // Actualizar producto con imagen
 export async function updateProductWithImage(
   id: number,
-  name: string,
-  description: string,
-  price: number,
-  stock: number = 0,
+  data: {
+    name: string,
+    description: string,
+    price: number,
+    stock?: number,
+  },
   image: File
 ): Promise<void> {
   const url = `${BASE_URL}/with-image-update`;
 
   const formData = new FormData();
   formData.append('id', id.toString());
-  formData.append('name', name);
-  formData.append('description', description);
-  formData.append('price', price.toString());
-  formData.append('stock', stock.toString());
+  formData.append('name', data.name);
+  formData.append('description', data.description);
+  formData.append('price', data.price.toString());
+  formData.append('stock', (data.stock ?? 0).toString());
   formData.append('image', image);
 
   try {
     const response = await fetch(url, {
-      method: 'POST', // según controller
+      method: 'POST',
       body: formData,
     });
 
@@ -215,3 +268,4 @@ export async function updateProductWithImage(
     throw error;
   }
 }
+

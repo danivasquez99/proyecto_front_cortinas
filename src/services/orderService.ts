@@ -69,7 +69,7 @@ export const getOrderById = async (id: number): Promise<Order | null> => {
         msg({
           theme: 'success',
           title: '¡Éxito!',
-          text: `Orden ${id} obtenida`,
+          text: `Orden obtenida`,
           duration: 3000,
           position: 'center',
         });
