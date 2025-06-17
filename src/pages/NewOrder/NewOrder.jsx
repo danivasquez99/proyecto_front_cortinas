@@ -1,16 +1,24 @@
-// src/pages/NewOrder.jsx
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DefaultLayout from "../../components/templates/DefaultLayout";
 import { createOrder } from "../../services/orderService";
 import "bootstrap/dist/css/bootstrap.min.css";
 
+// Hoy
+const today = new Date();
+const todayStr = today.toISOString().split("T")[0];
+
+// 3 años atrás
+const threeYearsAgo = new Date();
+threeYearsAgo.setFullYear(today.getFullYear() - 3);
+const threeYearsAgoStr = threeYearsAgo.toISOString().split("T")[0];
+
 const NewOrder = () => {
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
     status: "PENDIENTE",
-    orderDate: "",
+    orderDate: todayStr,
     estimatedDeliveryDate: "",
     total: "",
   });
@@ -26,33 +34,69 @@ const NewOrder = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Construir el objeto sin idOrder
+    if (!form.orderDate) {
+      alert("Debe ingresar la fecha de orden");
+      return;
+    }
+    if (!form.estimatedDeliveryDate) {
+      alert("Debe ingresar la fecha estimada de entrega");
+      return;
+    }
+
+    const orderDate = new Date(form.orderDate);
+    const estimatedDate = new Date(form.estimatedDeliveryDate);
+
+    if (isNaN(orderDate.getTime())) {
+      alert("Fecha de orden inválida");
+      return;
+    }
+    if (isNaN(estimatedDate.getTime())) {
+      alert("Fecha estimada inválida");
+      return;
+    }
+
+    // Validación: la fecha estimada no debe ser más de 1 año después de la fecha de orden
+    const oneYearLater = new Date(orderDate);
+    oneYearLater.setFullYear(orderDate.getFullYear() + 1);
+
+    if (estimatedDate > oneYearLater) {
+      alert("La fecha estimada de entrega no puede ser mayor a 1 año desde la fecha de orden.");
+      return;
+    }
+
+    // Validación: no puede ser anterior
+    if (estimatedDate < orderDate) {
+      alert("La fecha estimada de entrega no puede ser anterior a la fecha de orden.");
+      return;
+    }
+
+    // Convertir fechas a ISO
     const orderPayload = {
       status: form.status,
-      orderDate: form.orderDate,
-      estimatedDeliveryDate: form.estimatedDeliveryDate,
+      orderDate: orderDate.toISOString(),
+      estimatedDeliveryDate: estimatedDate.toISOString(),
       total: parseFloat(form.total),
     };
 
     try {
       await createOrder(orderPayload);
-      // Limpiar form
       setForm({
         status: "PENDIENTE",
-        orderDate: "",
+        orderDate: todayStr,
         estimatedDeliveryDate: "",
         total: "",
       });
       navigate("/order/list");
     } catch (error) {
       console.error("Error creando orden:", error);
+      alert(`Error al crear la orden: ${error.message || 'Por favor intente nuevamente'}`);
     }
   };
 
   const handleClear = () => {
     setForm({
       status: "PENDIENTE",
-      orderDate: "",
+      orderDate: todayStr,
       estimatedDeliveryDate: "",
       total: "",
     });
@@ -61,6 +105,16 @@ const NewOrder = () => {
   const handleCancel = () => {
     navigate("/order/list");
   };
+
+  // Fechas límite para fecha estimada
+  const maxEstimatedDelivery = form.orderDate
+    ? new Date(new Date(form.orderDate).setFullYear(new Date(form.orderDate).getFullYear() + 1))
+    : null;
+  const maxEstimatedDeliveryStr = maxEstimatedDelivery
+    ? maxEstimatedDelivery.toISOString().split("T")[0]
+    : "";
+
+  const minEstimatedDeliveryStr = form.orderDate ? form.orderDate : "";
 
   return (
     <DefaultLayout>
@@ -73,7 +127,6 @@ const NewOrder = () => {
               </div>
               <div className="card-body">
                 <form onSubmit={handleSubmit}>
-
                   {/* Estado */}
                   <div className="mb-3">
                     <label htmlFor="status" className="form-label">Estado</label>
@@ -103,6 +156,8 @@ const NewOrder = () => {
                       value={form.orderDate}
                       onChange={handleChange}
                       required
+                      min={threeYearsAgoStr}
+                      max={todayStr}
                     />
                   </div>
 
@@ -117,6 +172,9 @@ const NewOrder = () => {
                       value={form.estimatedDeliveryDate}
                       onChange={handleChange}
                       required
+                      min={minEstimatedDeliveryStr}
+                      max={maxEstimatedDeliveryStr}
+                      disabled={!form.orderDate}
                     />
                   </div>
 
@@ -142,7 +200,6 @@ const NewOrder = () => {
                     <button type="button" onClick={handleClear} className="btn btn-warning w-100">Limpiar</button>
                     <button type="button" onClick={handleCancel} className="btn btn-secondary w-100">Cancelar</button>
                   </div>
-
                 </form>
               </div>
             </div>

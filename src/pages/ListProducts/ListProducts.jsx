@@ -88,7 +88,7 @@ const ListProducts = () => {
                 <th>Detalles</th>
                 <th>Precio</th>
                 <th>Stock</th>
-                <th>Fecha de Entrada</th>
+                
                 <th>Acciones</th>
               </tr>
             </thead>
@@ -116,7 +116,7 @@ const ListProducts = () => {
                     <td>{product.details}</td>
                     <td>₡{product.price.toFixed(2)}</td>
                     <td>{product.stock}</td>
-                    <td>{product.entryDate ?? 'N/A'}</td>
+                    
                     <td>
                       <button
                         className="btn btn-sm btn-outline-secondary me-2"
