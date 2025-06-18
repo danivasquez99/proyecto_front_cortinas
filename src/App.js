@@ -57,9 +57,9 @@ function App() {
 
         <Route path="/rolesPermissions" element={<RolesPermissions />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/add-user" element={<UserForm />} />
-        <Route path="/list-users" element={<UserTable />} />
-        <Route path="/update-user/:id" element={<UserForm />} />
+        <Route path="/add-user" element={<CreateUser />} />
+        <Route path="/list-users" element={<ListUsers />} />
+        <Route path="/update-user/:id" element={<EditUser />} />
 
         <Route path="/raffles/list" element={<ListRaffles />} />
         <Route path="/raffles/new" element={<FormRaffle />} />

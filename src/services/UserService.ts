@@ -122,7 +122,7 @@ export const fetchUsers = async (): Promise<User[]> => {
 };
 
 
-export const getUserById = async (idUser: number): Promise<User | null> => {
+export const getUserById = async (idUser: number | undefined): Promise<User | null> => {
   return new Promise((resolve, reject) => {
     $.ajax({
       url: `${BASE_URL}/getById?userId=${idUser}`,

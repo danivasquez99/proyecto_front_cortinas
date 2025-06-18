@@ -1,5 +1,5 @@
 import { getOrderTrackingById } from '../services/OrderTracking';
-import { getUserByIdService } from '../services/User_Services';
+import { getUserById } from '../services/UserService';
 import { getOrderById } from '../services/orderService';
 import { OrderTrackingFull } from '../types/OrderTrackingFull';
 
@@ -10,8 +10,8 @@ export const getOrderTrackingFullById = async (id: number): Promise<OrderTrackin
   try {
     const [order, admin, client] = await Promise.all([
       getOrderById(tracking.order?.idOrder),
-      getUserByIdService(tracking.admin?.idUser),
-      getUserByIdService(tracking.client?.idUser),
+      getUserById(tracking.admin?.idUser),
+      getUserById(tracking.client?.idUser),
     ]);
 
     if (!order || !admin || !client) {
