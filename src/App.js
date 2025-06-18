@@ -22,10 +22,6 @@ import FormRaffle from './pages/Raffle/FormRaffle/FormRaffle';
 
 import RolesPermissions from './pages/RolesPermissions/RolesPermissions';
 import Login from './pages/Login/Login';
-//import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
-
-//import UserForm from './pages/User/UserForm/UserForm';
-//import UserTable from './pages/User/UserTable/UserTable';
 
 import ListPromotions from './pages/PromotionPages/ListPromotions/ListPromotions';
 import CreatePromotion from './pages/PromotionPages/CreatePromotion/CreatePromotion';
