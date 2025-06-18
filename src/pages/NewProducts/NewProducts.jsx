@@ -3,18 +3,19 @@ import { useNavigate } from "react-router-dom";
 import DefaultLayout from "../../components/templates/DefaultLayout";
 import { createProduct, createProductWithImage } from "../../services/productService";
 import "bootstrap/dist/css/bootstrap.min.css";
+import { formatCRC } from '../../utils/format';
 
 const NewProducts = () => {
   const navigate = useNavigate();
 
   // Función para obtener la fecha de hoy en formato DD-MM-YYYY
-const getTodayDate = () => {
-  const today = new Date();
-  const day = String(today.getDate()).padStart(2, '0');
-  const month = String(today.getMonth() + 1).padStart(2, '0');
-  const year = today.getFullYear();
-  return `${year}-${month}-${day}`;
-};
+  const getTodayDate = () => {
+    const today = new Date();
+    const day = String(today.getDate()).padStart(2, '0');
+    const month = String(today.getMonth() + 1).padStart(2, '0');
+    const year = today.getFullYear();
+    return `${year}-${month}-${day}`;
+  };
 
 
 
@@ -88,6 +89,12 @@ const getTodayDate = () => {
     reader.readAsDataURL(file);
   };
 
+  // Formatear la fecha al formato DD-MM-YYYY para el backend
+  const formatDate = (isoDate) => {
+    const [year, month, day] = isoDate.split("-");
+    return `${day}-${month}-${year}`;
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
 
@@ -103,6 +110,7 @@ const getTodayDate = () => {
 
     const productData = {
       ...form,
+      entryDate: formatDate(form.entryDate),
       price: parseFloat(form.price),
       stock: parseInt(form.stock, 10),
     };
@@ -208,7 +216,13 @@ const getTodayDate = () => {
                       onChange={handleChange}
                       required
                     />
+                    {form.price && (
+                      <div className="form-text text-success">
+                        Precio Final: {formatCRC(Number(form.price))}
+                      </div>
+                    )}
                   </div>
+
 
                   <div className="mb-3">
                     <label htmlFor="stock" className="form-label">Cantidad en stock</label>

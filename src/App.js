@@ -16,8 +16,13 @@ import ListOrder from './pages/ListOrder/ListOrder';
 import EditOrder from './pages/EditOrders/EditOrders';
 import NewOrder from './pages/NewOrder/NewOrder';
 
+import ListRaffles from './pages/Raffle/ListRaffle/ListRaffle';
+import FormRaffle from './pages/Raffle/FormRaffle/FormRaffle';
+
+
 import RolesPermissions from './pages/RolesPermissions/RolesPermissions';
-//import Login from './pages/Login/Login';
+import Login from './pages/Login/Login';
+//import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 
 //import UserForm from './pages/User/UserForm/UserForm';
 //import UserTable from './pages/User/UserTable/UserTable';
@@ -30,11 +35,6 @@ import ListUsers from './pages/UserPages/ListUsers/ListUsers';
 import CreateUser from './pages/UserPages/CreateUser/CreateUser'
 import EditUser from './pages/UserPages/EditUser/EditUser';
 
-<<<<<<< HEAD
-=======
-import About from './pages/About/About';
-
->>>>>>> c65a4856407f82a0423a37eaed7b9706c0c3899f
 function App() {
   return (
     <BrowserRouter>
@@ -60,14 +60,15 @@ function App() {
         <Route path="/orders/new" element={<NewOrder />} />
 
         <Route path="/rolesPermissions" element={<RolesPermissions />} />
+        <Route path="/login" element={<Login />} />
+        <Route path="/add-user" element={<UserForm />} />
+        <Route path="/list-users" element={<UserTable />} />
+        <Route path="/update-user/:id" element={<UserForm />} />
 
-        <Route path="/users/list" element={<ListUsers />} />
-        <Route path="/users/create" element={<CreateUser />} />
-        <Route path="/users/edit/:idUser" element={<EditUser />} />
-
-        <Route path="/promotions/list" element={<ListPromotions />} />
-        <Route path="/promotions/create" element={<CreatePromotion />} />
-        <Route path="/promotions/edit/:idPromotion" element={<EditPromotion />} />
+        <Route path="/raffles/list" element={<ListRaffles />} />
+        <Route path="/raffles/new" element={<FormRaffle />} />
+        <Route path="/raffles/edit/:id" element={<FormRaffle />} />
+        
       </Routes>
     </BrowserRouter>
   );

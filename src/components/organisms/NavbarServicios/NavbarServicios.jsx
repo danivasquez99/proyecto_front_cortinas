@@ -14,19 +14,13 @@ const NavbarServicios = () => {
         <span className="navbar-brand-text">Cortinas DecoPococí</span>
       </div>
       <div className="navbar-links">
-<<<<<<< HEAD
-        <a href="/">Inicio</a>
-        <a href="/info">Sobre Nosotros</a>
-        <a href="/users/list">Usuarios</a>
-        <a href="/services">Servicios</a>
-        <a href="/products">Productos</a>
-        <a href="/promotions/list">Promociones</a>
-        <a href="/rolesPermissions">Roles y Permisos</a>
-=======
-        <Link to="/">Inicio</Link>
-        <Link to="/about">Sobre Nosotros</Link>
 
-        {/* Menú Productos con subcategorías */}
+        <Link to="/">Inicio</Link>
+        <Link to="/users/list">Usuarios</Link>
+        <Link to="/info">Sobre Nosotros</Link>
+        <Link to="/services">Servicios</Link>
+
+        {/* Menú Productos con dropdown */}
         <div className="nav-item-dropdown">
           <Link to="/products" className="nav-link-dropdown">
             Productos ▼
@@ -34,11 +28,11 @@ const NavbarServicios = () => {
           <div className="dropdown-menu">
             <Link to="/products/list" className="dropdown-item">Listado Productos</Link>
             <Link to="/products/new" className="dropdown-item">Nuevo Producto</Link>
-            {/* No pongo Edit porque requiere id */}
+            {/* Editar no puesto por id */}
           </div>
         </div>
 
-        {/* Menú Órdenes con subcategorías */}
+        {/* Menú Órdenes con dropdown */}
         <div className="nav-item-dropdown">
           <Link to="/order/list" className="nav-link-dropdown">
             Órdenes ▼
@@ -49,32 +43,10 @@ const NavbarServicios = () => {
           </div>
         </div>
 
-        {/* Menú Servicios con subcategorías */}
-        <div className="nav-item-dropdown">
-          <Link to="/services" className="nav-link-dropdown">
-            Servicios ▼
-          </Link>
-          <div className="dropdown-menu">
-            <Link to="/services/admin" className="dropdown-item">Administrar Servicios</Link>
-            {/* Aquí editas la ruta para "Administrar Servicios" */}
-          </div>
-        </div>
-
-        {/* Menú Cotizaciones con subcategorías */}
-        <div className="nav-item-dropdown">
-          <Link to="/services/quotation" className="nav-link-dropdown">
-            Cotizaciones ▼
-          </Link>
-          <div className="dropdown-menu">
-            <Link to="/QuotationActive" className="dropdown-item">Cotizaciones Activas</Link>
-            <Link to="/adminMaterial" className="dropdown-item">Inventario</Link>
-            {/* Aquí editas las rutas para "Cotizaciones Activas" e "Inventario" */}
-          </div>
-        </div>
->>>>>>> c65a4856407f82a0423a37eaed7b9706c0c3899f
+        <Link to="/promotions/list">Promociones</Link>
+        <Link to="/rolesPermissions">Roles y Permisos</Link>
+        <Link to="/raffles/list">Sorteos</Link>
       </div>
-
-      
     </nav>
   );
 };

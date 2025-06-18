@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import DefaultLayout from '../../components/templates/DefaultLayout';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { getAllOrders, deleteOrder } from '../../services/orderService';
+import { formatCRC } from '../../utils/format';
 
 const ListOrder = () => {
   const [orders, setOrders] = useState([]);
@@ -89,7 +90,7 @@ const ListOrder = () => {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-              
+
             />
             <button className="btn btn-secondary" onClick={handleSearch}>
               Buscar
@@ -112,7 +113,7 @@ const ListOrder = () => {
               <tr>
                 <th>#</th>
                 <th>Estado</th>
-                <th>Fecha Creación</th>
+
                 <th>Total</th>
                 <th>Acciones</th>
               </tr>
@@ -129,10 +130,8 @@ const ListOrder = () => {
                   <tr key={`${page}-${idx}`}>
                     <td>{page * itemsPerPage + idx + 1}</td>
                     <td>{order.status}</td>
-                    <td>
-                      {new Date(order.createdAt).toLocaleDateString('es-CR')}
-                    </td>
-                    <td>₡{order.total.toFixed(2)}</td>
+                    <td>{formatCRC(order.total)}</td>
+
                     <td>
                       <button
                         className="btn btn-sm btn-outline-secondary me-2"

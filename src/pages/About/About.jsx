@@ -33,7 +33,7 @@ const About = () => {
         >
           <div className="card-body p-4 rounded">
             <img
-              src="https://avatars.githubusercontent.com/u/101843179?v=4"
+              src="https://avatars.githubusercontent.com/u/128772500?v=4"
               alt="Antony Monge López"
               className="rounded-circle mb-3"
               width="100"

@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import DefaultLayout from '../../components/templates/DefaultLayout';
 import { getAllProducts, deleteProduct } from '../../services/productService';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import { formatCRC } from '../../utils/format';
+
 
 const ListProducts = () => {
   const [products, setProducts] = useState([]);
@@ -88,7 +90,7 @@ const ListProducts = () => {
                 <th>Detalles</th>
                 <th>Precio</th>
                 <th>Stock</th>
-                <th>Fecha de Entrada</th>
+                
                 <th>Acciones</th>
               </tr>
             </thead>
@@ -114,9 +116,9 @@ const ListProducts = () => {
                     </td>
                     <td>{product.name}</td>
                     <td>{product.details}</td>
-                    <td>₡{product.price.toFixed(2)}</td>
+                    <td>{formatCRC(product.price)}</td>
                     <td>{product.stock}</td>
-                    <td>{product.entryDate ?? 'N/A'}</td>
+                    
                     <td>
                       <button
                         className="btn btn-sm btn-outline-secondary me-2"

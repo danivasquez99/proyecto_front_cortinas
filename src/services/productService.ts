@@ -60,7 +60,6 @@ export const getAllProducts = async (): Promise<Product[]> => {
       url: BASE_URL,
       method: 'GET',
       success: async (data) => {
-        await showSuccess('Productos cargados correctamente');
         resolve(data);
       },
       error: async (xhr) => {
@@ -236,6 +235,7 @@ export async function updateProductWithImage(
     description: string,
     price: number,
     stock?: number,
+    entryDate: string; // Añadir entryDate aquí
   },
   image: File
 ): Promise<void> {
@@ -247,8 +247,8 @@ export async function updateProductWithImage(
   formData.append('description', data.description);
   formData.append('price', data.price.toString());
   formData.append('stock', (data.stock ?? 0).toString());
+  formData.append('entryDate', formatDateToBackend(data.entryDate)); // Formatear fecha
   formData.append('image', image);
-
   try {
     const response = await fetch(url, {
       method: 'POST',

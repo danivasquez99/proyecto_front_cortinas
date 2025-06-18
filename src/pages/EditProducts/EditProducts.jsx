@@ -1,5 +1,5 @@
 // src/pages/EditProducts/EditProducts.jsx
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react'; // Añadir useRef
 import { useParams, useNavigate } from 'react-router-dom';
 import DefaultLayout from '../../components/templates/DefaultLayout';
 import { getProductById, updateProduct, updateProductWithImage } from '../../services/productService';
@@ -8,6 +8,18 @@ import 'bootstrap/dist/css/bootstrap.min.css';
 const EditProducts = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+
+  const fileInputRef = useRef(null); // Referencia para el input de archivo
+
+  const isoToFormDate = (isoDate) => {
+    if (!isoDate) return getTodayDate();
+    const date = new Date(isoDate);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  };
+
 
   const getTodayDate = () => {
     const today = new Date();
@@ -28,12 +40,19 @@ const EditProducts = () => {
     description: '',
     price: '',
     stock: '',
+    description: '',
     entryDate: getTodayDate(),
   });
 
   const [imageFile, setImageFile] = useState(null);
   const [imageError, setImageError] = useState('');
   const [imagePreview, setImagePreview] = useState(null);
+
+  const formatDateToDMY = (dateStr) => {
+    const [year, month, day] = dateStr.split('-');
+    return `${day}-${month}-${year}`;
+  };
+
 
   useEffect(() => {
     const fetchData = async () => {
@@ -44,7 +63,8 @@ const EditProducts = () => {
           description: product.description || '',
           price: product.price || '',
           stock: product.stock || '',
-          entryDate: product.entryDate ? product.entryDate.split('T')[0] : getTodayDate()
+          description: product.description || '',
+          entryDate: isoToFormDate(product.entryDate)
         });
         if (product.imageUrl) {
           setImagePreview(product.imageUrl);
@@ -66,6 +86,7 @@ const EditProducts = () => {
     const file = e.target.files[0];
     setImageError('');
     setImagePreview(null);
+    setImageFile(null); // Resetear siempre el archivo primero
 
     if (!file) return;
 
@@ -79,6 +100,22 @@ const EditProducts = () => {
 
     if (file.size > maxSize) {
       setImageError('La imagen excede el tamaño permitido.');
+      return;
+    }
+
+    if (!validTypes.includes(file.type)) {
+      setImageError('Tipo de imagen no válido.');
+      if (fileInputRef.current) {
+        fileInputRef.current.value = ''; // Resetear input
+      }
+      return;
+    }
+
+    if (file.size > maxSize) {
+      setImageError('La imagen excede el tamaño permitido.');
+      if (fileInputRef.current) {
+        fileInputRef.current.value = ''; // Resetear input
+      }
       return;
     }
 
@@ -160,7 +197,7 @@ const EditProducts = () => {
 
                   <div className="mb-3">
                     <label htmlFor="image" className="form-label">Imagen del Producto</label>
-                    <input type="file" className="form-control" id="image" name="image" accept="image/jpeg,image/jpg,image/png,image/gif,image/webp,image/bmp" onChange={handleFileChange} />
+                    <input type="file" className="form-control" id="image" name="image" accept="image/jpeg,image/jpg,image/png,image/gif,image/webp,image/bmp" onChange={handleFileChange} ref={fileInputRef} />
                     {imageError && <div className="alert alert-danger mt-2 py-2">{imageError}</div>}
                     {imageFile && !imageError && <div className="alert alert-success mt-2 py-2">Imagen seleccionada: {imageFile.name}</div>}
                     {imagePreview && !imageError && (
