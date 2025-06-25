@@ -1,6 +1,5 @@
 import $ from 'jquery';
 import { loadLuminaScript } from '../utils/lumina';
-import { getAuthCredentials } from './authService';
 import { User, UserFormData } from '../types/User';
 
 declare function msg(options: any): void;
@@ -121,7 +120,6 @@ export const fetchUsers = async (): Promise<User[]> => {
   }
 };
 
-
 export const getUserById = async (idUser: number | undefined): Promise<User | null> => {
   return new Promise((resolve, reject) => {
     $.ajax({
@@ -129,7 +127,7 @@ export const getUserById = async (idUser: number | undefined): Promise<User | nu
       method: 'GET',
       success: async (data) => {
         await loadLuminaScript();
-        
+
         resolve(data);
       },
       error: async (xhr) => {
@@ -194,22 +192,22 @@ export const createUserWithImage = async (
     formData.append('birthdate', userData.birthdate);
     formData.append('email', userData.email);
     formData.append('password', userData.password);
-    
-    
+
+
     formData.append('image', imageFile);
-    
+
     return new Promise((resolve) => {
       $.ajax({
         url: `${BASE_URL}/create/with-image`,
         type: 'POST',
         data: formData,
-        processData: false, 
+        processData: false,
         contentType: false,
-        success: async function() {
+        success: async function () {
           await showSuccess('Usuario creado exitosamente');
           resolve(true);
         },
-        error: async function(jqXHR) {
+        error: async function (jqXHR) {
           console.error('Error al crear el usuario con imagen:', jqXHR.responseText);
           await showError(`Error al crear usuario: ${jqXHR.status} ${jqXHR.statusText}`);
           resolve(false);
@@ -226,16 +224,16 @@ export const createUserWithImage = async (
 export const deleteUser = async (idUser: number): Promise<void> => {
 
   if (!(await confirmAction('¿Eliminar usuario?', `¿Eliminar ID ${idUser}?`))) return;
-  
+
   return new Promise((resolve, reject) => {
     $.ajax({
       url: `${BASE_URL}/delete?userId=${idUser}`,
       method: 'DELETE',
       success: async (_d, _s, xhr) => {
-        if (Math.floor(xhr.status / 100) === 2) { 
-          await showSuccess('Usuario eliminado'); resolve(); 
-        }else { 
-          await showError(`Error inesperado: ${xhr.status}`); reject(xhr); 
+        if (Math.floor(xhr.status / 100) === 2) {
+          await showSuccess('Usuario eliminado'); resolve();
+        } else {
+          await showError(`Error inesperado: ${xhr.status}`); reject(xhr);
         }
       },
       error: async (xhr) => { await showError(`Error al eliminar: ${xhr.status}`); reject(xhr); }
@@ -250,6 +248,10 @@ export const updateUser = async (user: User): Promise<void> => {
   );
   if (!confirmed) return;
 
+  if (!user.password || user.password.trim() === '') {
+    delete user.password;
+  }
+
   return new Promise((resolve, reject) => {
     $.ajax({
       url: `${BASE_URL}/update?userId=${user.idUser}`,
@@ -258,7 +260,7 @@ export const updateUser = async (user: User): Promise<void> => {
       data: JSON.stringify(user),
       success: async (_data, _textStatus, xhr) => {
         await loadLuminaScript();
-        if (xhr.status === 204) {
+        if (xhr.status >= 200 && xhr.status < 300) {
           msg({
             theme: 'success',
             title: '¡Éxito!',
@@ -293,6 +295,7 @@ export const updateUser = async (user: User): Promise<void> => {
   });
 };
 
+
 export const updateUserWithImage = async (
   userData: any,
   imageFile: File | null
@@ -303,8 +306,11 @@ export const updateUserWithImage = async (
     formData.append('name', userData.name);
     formData.append('birthdate', userData.birthdate);
     formData.append('email', userData.email);
-    formData.append('password', userData.password);
-    
+
+    if (userData.password) {
+      formData.append('password', userData.password);
+    }
+
     if (imageFile) {
       formData.append('image', imageFile);
     }
@@ -331,6 +337,17 @@ export const updateUserWithImage = async (
     console.error('Error al actualizar el usuario con imagen:', error);
     await showError('Error en la conexión. Intente nuevamente.');
     return false;
+  }
+};
+
+export const checkEmailExists = async (email: string): Promise<boolean> => {
+  try {
+    const response = await fetch(`${BASE_URL}/existsByEmail?email=${encodeURIComponent(email)}`);
+    if (!response.ok) throw new Error(`Error al validar el correo: ${response.status}`);
+    return await response.json();
+  } catch (error) {
+    console.error("Error verificando correo existente:", error);
+    return false; // para no bloquear en caso de error
   }
 };
 

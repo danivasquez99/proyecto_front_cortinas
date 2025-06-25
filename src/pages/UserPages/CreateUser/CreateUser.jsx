@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DefaultLayout from '../../../components/templates/DefaultLayout';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import { createUser, createUserWithImage } from '../../../services/UserService';
+import { checkEmailExists, createUser, createUserWithImage } from '../../../services/UserService';
 import Swal from 'sweetalert2';
 
 const CreateUser = () => {
@@ -56,6 +56,13 @@ const CreateUser = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    // Validación de correo único
+    const emailExists = await checkEmailExists(form.email);
+    if (emailExists) {
+      Swal.fire('Error', 'El correo ingresado ya está registrado. Por favor usar un correo diferente.', 'error');
+      return;
+    }
 
     if (form.password !== form.confirmPassword) {
       Swal.fire('Error', 'Las contraseñas no coinciden', 'error');

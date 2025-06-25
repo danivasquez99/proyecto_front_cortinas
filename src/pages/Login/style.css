@@ -1,24 +1,58 @@
-/* General Styles */
-body {
-    font-family: Arial, sans-serif;
-    margin: 0;
-    padding: 0;
-    background-color: #f5f5f5;
-    text-align: center;
+/* Estilo general del contenedor */
+#login-screen {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 85vh;
+  background-color: #fffaf9;
 }
 
-.screen{
-    background: white;
-    padding: 20px;
-    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
-    border-radius: 8px;
-    width: 50%;
-    margin: 20vh auto;
+.login-container {
+  background-color: #e0e0e0; /* gris claro */
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 0 10px rgba(0,0,0,0.15);
+  border: 1px solid #ccc; /* un borde suave */
+  color: black;
+  width: 100%;
+  max-width: 400px;
 }
 
-input {
-    display: block;
-    width: 95%;
-    margin: 10px 0;
+
+
+.login-container h2 {
+  text-align: center;
+  margin-bottom: 24px;
+  font-weight: bold;
 }
 
+/* Espaciado entre inputs */
+.form-group {
+  margin-bottom: 16px;
+}
+
+/* Errores */
+.error-message {
+  color: #ffd1d1;
+  font-size: 13px;
+  margin-top: 4px;
+}
+
+/* Texto inferior */
+.signup-text {
+  margin-top: 20px;
+  font-size: 14px;
+  text-align: center;
+}
+
+#signup-link {
+  color: #ffffff;
+  font-weight: bold;
+  text-decoration: underline;
+}
+
+.login-page {
+  padding-top: 40px;
+  min-height: 100vh;
+  background-color: #f8f9fa;
+}

@@ -3,18 +3,23 @@ import { useNavigate, useParams } from 'react-router-dom';
 import DefaultLayout from '../../../components/templates/DefaultLayout';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import Swal from 'sweetalert2';
-import { getUserById, updateUser, updateUserWithImage } from '../../../services/UserService';
+import { checkEmailExists, getUserById, updateUser, updateUserWithImage } from '../../../services/UserService';
+import { getUser } from '../../../services/AuthenticationService';
 
 const EditUser = () => {
   const navigate = useNavigate();
   const { idUser } = useParams();
+  const currentUser = getUser();
+  const isAdmin = currentUser?.role === 'admin';
+  const [originalEmail, setOriginalEmail] = useState('');
 
   const [form, setForm] = useState({
     name: '',
     birthdate: '',
     email: '',
     password: '',
-    confirmPassword: ''
+    confirmPassword: '',
+    role: ''
   });
 
   const [imageFile, setImageFile] = useState(null);
@@ -30,8 +35,10 @@ const EditUser = () => {
             birthdate: data.birthdate || '',
             email: data.email || '',
             password: '',
-            confirmPassword: ''
+            confirmPassword: '',
+            role: data.role || 'cliente'
           });
+          setOriginalEmail(data.email || '');
           setPreviewUrl((data.urlProfilePicture || "") + `?v=${Date.now()}`);
         }
       } catch (error) {
@@ -63,6 +70,15 @@ const EditUser = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    const emailExists = await checkEmailExists(form.email);
+
+    // Si el email fue modificado Y ya existe en otro usuario → mostrar error
+    if (form.email !== originalEmail && emailExists) {
+      Swal.fire('Error', 'El correo ya está registrado. Usa uno diferente.', 'error');
+      return;
+    }
+
+    // Validación de contraseña solo si se intenta cambiar
     if (form.password !== '') {
       if (form.password !== form.confirmPassword) {
         Swal.fire('Error', 'Las contraseñas no coinciden', 'error');
@@ -70,20 +86,42 @@ const EditUser = () => {
       }
     }
 
+    const formatDate = (dateString) => {
+      if (!dateString) return "";
+      return dateString.slice(0, 10); // truncar si viene con "T..." o más
+    };
+
     const userData = {
       idUser: Number(idUser),
-      ...form,
+      name: form.name,
+      email: form.email,
+      birthdate: formatDate(form.birthdate),
+      role: form.role
     };
+
+    // Solo incluye la contraseña si fue modificada
+    if (form.password !== '') {
+      userData.password = form.password;
+    }
 
     try {
       if (imageFile) {
         const success = await updateUserWithImage(userData, imageFile);
+
+        // se obtiene el usuario actualizado desde backend (ya con imagen)
+        // para cargar la nueva foto en su perfil
+        const updatedUser = await getUserById(userData.idUser);
+        if (updatedUser) {
+          localStorage.setItem("user", JSON.stringify(updatedUser));
+        }
+
         if (!success) return;
       } else {
         await updateUser(userData);
       }
 
       navigate("/users/list");
+      window.location.reload();
     } catch (error) {
       console.error("Error actualizando el usuario:", error);
     }
@@ -129,6 +167,21 @@ const EditUser = () => {
                     />
                   </div>
 
+                  {isAdmin && (
+                    <div className="mb-3">
+                      <label className="form-label">Rol</label>
+                      <select
+                        name="role"
+                        className="form-control"
+                        value={form.role}
+                        onChange={handleChange}
+                      >
+                        <option value="admin">Administrador</option>
+                        <option value="cliente">Cliente</option>
+                      </select>
+                    </div>
+                  )}
+
                   <div className="mb-3">
                     <label className="form-label">Correo Electrónico</label>
                     <input
@@ -149,7 +202,7 @@ const EditUser = () => {
                       className="form-control"
                       value={form.password}
                       onChange={handleChange}
-                      required
+                      placeholder="Dejar en blanco para mantener la actual"
                     />
                   </div>
 
@@ -161,7 +214,7 @@ const EditUser = () => {
                       className="form-control"
                       value={form.confirmPassword}
                       onChange={handleChange}
-                      required
+                      placeholder="Repite la nueva contraseña si la cambiaste"
                     />
                   </div>
 

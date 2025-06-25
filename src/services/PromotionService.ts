@@ -307,7 +307,7 @@ export const updatePromotion = async (promotion: Promotion): Promise<void> => {
 };
 
 export const updatePromotionWithImage = async (
-  promotionData: any, // o PromotionFormData extendido con idPromotion
+  promotionData: any,
   imageFile: File | null
 ): Promise<boolean> => {
   try {

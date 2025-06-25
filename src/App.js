@@ -57,13 +57,18 @@ function App() {
 
         <Route path="/rolesPermissions" element={<RolesPermissions />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/add-user" element={<CreateUser />} />
-        <Route path="/list-users" element={<ListUsers />} />
-        <Route path="/update-user/:id" element={<EditUser />} />
+        <Route path="/users/create" element={<CreateUser />} />
+        <Route path="/users/list" element={<ListUsers />} />
+        <Route path="/users/edit/:idUser" element={<EditUser />} />
 
         <Route path="/raffles/list" element={<ListRaffles />} />
         <Route path="/raffles/new" element={<FormRaffle />} />
         <Route path="/raffles/edit/:id" element={<FormRaffle />} />
+
+        {/*CRUD Promociones*/}
+        <Route path="/promotions/list" element={<ListPromotions />} />
+        <Route path="/promotions/edit/:idPromotion" element={<EditPromotion />} />
+        <Route path="/promotions/create" element={<CreatePromotion />} />
         
       </Routes>
     </BrowserRouter>

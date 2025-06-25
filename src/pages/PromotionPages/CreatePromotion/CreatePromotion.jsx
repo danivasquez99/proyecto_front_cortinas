@@ -6,16 +6,40 @@ import { createPromotion, createPromotionWithImage } from '../../../services/Pro
 
 const CreatePromotion = () => {
   const navigate = useNavigate();
+  const today = getTodayLocalDateString();
 
   const [form, setForm] = useState({
     title: "",
     discount: "",
-    startDate: "",
-    endDate: "",
+    startDate: today,
+    endDate: today
   });
 
   const [imageFile, setImageFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState("");
+
+  function getTodayLocalDateString() {
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, '0'); // Mes 0-11 +1
+    const dd = String(today.getDate()).padStart(2, '0');
+
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  const handleStartDateChange = (e) => {
+    const newStart = e.target.value;
+
+    setForm(prev => {
+      const newEnd = prev.endDate < newStart ? newStart : prev.endDate;
+
+      return {
+        ...prev,
+        startDate: newStart,
+        endDate: newEnd,
+      };
+    });
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -126,7 +150,8 @@ const CreatePromotion = () => {
                       id="startDate"
                       name="startDate"
                       value={form.startDate}
-                      onChange={handleChange}
+                      min={today}
+                      onChange={handleStartDateChange}
                     />
                   </div>
 
@@ -138,6 +163,7 @@ const CreatePromotion = () => {
                       id="endDate"
                       name="endDate"
                       value={form.endDate}
+                      min={form.startDate || today}
                       onChange={handleChange}
                     />
                   </div>

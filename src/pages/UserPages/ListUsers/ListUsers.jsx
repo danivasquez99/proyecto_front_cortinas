@@ -87,6 +87,7 @@ const ListUsers = () => {
                                 <th>#</th>
                                 <th>Nombre</th>
                                 <th>Correo</th>
+                                <th>Rol</th>
                                 <th>Fecha de nacimiento</th>
                                 <th>Fecha de registro</th>
                                 <th>Imagen</th>
@@ -106,6 +107,7 @@ const ListUsers = () => {
                                         <td>{page * itemsPerPage + index + 1}</td>
                                         <td>{user.name}</td>
                                         <td>{user.email}</td>
+                                        <td>{user.role}</td>
                                         <td>{new Date(user.birthdate).toLocaleDateString('es-CR')}</td>
                                         <td>{user.createdAt ? new Date(user.createdAt).toLocaleDateString('es-CR') : 'N/A'}</td>
                                         <td>

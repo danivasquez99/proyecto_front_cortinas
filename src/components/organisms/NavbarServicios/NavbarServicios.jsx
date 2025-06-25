@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import "./style.css";
+import LoggedUserMenu from "../../../pages/UserPages/LoggedUserMenu/LoggedUserMenu";
 
 const NavbarServicios = () => {
   return (
@@ -16,9 +17,13 @@ const NavbarServicios = () => {
       <div className="navbar-links">
 
         <Link to="/">Inicio</Link>
-        <Link to="/users/list">Usuarios</Link>
+
         <Link to="/info">Sobre Nosotros</Link>
         <Link to="/services">Servicios</Link>
+
+        {/*  
+          <Link to="/users/list">Usuarios</Link>
+        */}
 
         {/* Menú Productos con dropdown */}
         <div className="nav-item-dropdown">
@@ -46,6 +51,8 @@ const NavbarServicios = () => {
         <Link to="/promotions/list">Promociones</Link>
         <Link to="/rolesPermissions">Roles y Permisos</Link>
         <Link to="/raffles/list">Sorteos</Link>
+
+        <LoggedUserMenu />
       </div>
     </nav>
   );
