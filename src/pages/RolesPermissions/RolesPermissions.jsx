@@ -47,11 +47,6 @@ const RolesPermissions = () => {
   const [editingRole, setEditingRole] = useState(null);
   const [editRoleName, setEditRoleName] = useState("");
 
-  // Permisos
-  const [newPermissionName, setNewPermissionName] = useState("");
-  const [editingPermission, setEditingPermission] = useState(null);
-  const [editPermissionName, setEditPermissionName] = useState("");
-
   useEffect(() => {
     loadData();
   }, []);
@@ -154,56 +149,6 @@ const RolesPermissions = () => {
     await loadData();
   };
 
-  // Permisos
-  const permisoRegex = /^[a-zA-Z0-9]+_[a-zA-Z0-9]+$/;
-
-  const handleCreatePermission = async (e) => {
-    e.preventDefault();
-    if (!permisoRegex.test(newPermissionName.trim())) {
-      showError("El nombre del permiso debe tener el formato modulo_accion.");
-      return;
-    }
-    const exists = permissions.some(
-      p => p.name.trim().toLowerCase() === newPermissionName.trim().toLowerCase()
-    );
-    if (exists) {
-      showError("Ya existe un permiso con ese nombre.");
-      return;
-    }
-    await createPermission(newPermissionName.trim());
-    setNewPermissionName("");
-    await loadData();
-  };
-
-  const handleEditPermission = (perm) => {
-    setEditingPermission(perm);
-    setEditPermissionName(perm.name);
-  };
-
-  const handleUpdatePermission = async (e) => {
-    e.preventDefault();
-    if (!permisoRegex.test(editPermissionName.trim())) {
-      showError("El nombre del permiso debe tener el formato modulo_accion.");
-      return;
-    }
-    const exists = permissions.some(
-      p => p.name.trim().toLowerCase() === editPermissionName.trim().toLowerCase() && p.id !== editingPermission.id
-    );
-    if (exists) {
-      showError("Ya existe un permiso con ese nombre.");
-      return;
-    }
-    await updatePermission(editingPermission.id, editPermissionName.trim());
-    setEditingPermission(null);
-    setEditPermissionName("");
-    await loadData();
-  };
-
-  const handleDeletePermission = async (perm) => {
-    await deletePermission(perm.id);
-    await loadData();
-  };
-
   return (
     <DefaultLayout>
       <div className="container mt-5">
@@ -252,46 +197,7 @@ const RolesPermissions = () => {
                 <button className="btn btn-success ms-2" type="submit">Crear</button>
               </form>
             )}
-
-            <hr />
-            <h4>Permisos</h4>
-            <ul className="list-group mb-3">
-              {permissions.map(perm => (
-                <li key={perm.id} className="list-group-item d-flex justify-content-between align-items-center">
-                  <span>{perm.name}</span>
-                  <span>
-                    <button className="btn btn-sm btn-warning me-1" onClick={() => handleEditPermission(perm)}>Editar</button>
-                    <button className="btn btn-sm btn-danger" onClick={() => handleDeletePermission(perm)}>Eliminar</button>
-                  </span>
-                </li>
-              ))}
-            </ul>
-            {editingPermission ? (
-              <form onSubmit={handleUpdatePermission} className="d-flex mb-3">
-                <input
-                  type="text"
-                  className="form-control"
-                  value={editPermissionName}
-                  onChange={e => setEditPermissionName(e.target.value)}
-                  placeholder="Editar permiso"
-                  required
-                />
-                <button className="btn btn-success ms-2" type="submit">Guardar</button>
-                <button className="btn btn-secondary ms-2" type="button" onClick={() => setEditingPermission(null)}>Cancelar</button>
-              </form>
-            ) : (
-              <form onSubmit={handleCreatePermission} className="d-flex">
-                <input
-                  type="text"
-                  className="form-control"
-                  placeholder="Nuevo permiso (modulo_accion)"
-                  value={newPermissionName}
-                  onChange={e => setNewPermissionName(e.target.value)}
-                  required
-                />
-                <button className="btn btn-success ms-2" type="submit">Crear</button>
-              </form>
-            )}
+            
           </div>
 
           <div className="col-md-8">

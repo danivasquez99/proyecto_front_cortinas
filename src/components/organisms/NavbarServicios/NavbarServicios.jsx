@@ -58,8 +58,19 @@ const NavbarServicios = () => {
         )}
 
         <Link to="/promotions/list">Promociones</Link>
-        <Link to="/rolesPermissions">Roles y Permisos</Link>
-        <Link to="/raffles/list">Sorteos</Link>
+        {isAdmin && <Link to="/rolesPermissions">Roles y Permisos</Link>}
+        {/* Menú Sorteos con dropdown, operaciones CRUD solo para admin */}
+<div className="nav-item-dropdown">
+  <Link to="/raffles/list" className="nav-link-dropdown">
+    Sorteos ▼
+  </Link>
+  {isAdmin && (
+    <div className="dropdown-menu">
+      <Link to="/raffles/list" className="dropdown-item">Listado Sorteos</Link>
+      <Link to="/raffles/new" className="dropdown-item">Nuevo Sorteo</Link>
+    </div>
+  )}
+</div>
 
         <LoggedUserMenu />
       </div>
