@@ -26,6 +26,19 @@ const CreateUser = () => {
     }));
   };
 
+  const isAtLeast15YearsOld = (birthdate) => {
+    const birthYear = new Date(birthdate).getFullYear();
+    const currentYear = new Date().getFullYear();
+    return currentYear - birthYear >= 15;
+  };
+
+  const getMaxBirthdate = () => {
+    const today = new Date();
+    today.setFullYear(today.getFullYear() - 15);
+    return today.toISOString().split("T")[0];
+  };
+
+
   const handleFileChange = (e) => {
     const file = e.target.files?.[0] || null;
     setImageFile(file);
@@ -55,20 +68,26 @@ const CreateUser = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Validación de correo único
+    // Validacion de edad mínima
+    if (!isAtLeast15YearsOld(form.birthdate)) {
+      Swal.fire('Error', 'El usuario debe tener al menos 15 años.', 'error');
+      return;
+    }
+
+    // Validacion de correo único
     const emailExists = await checkEmailExists(form.email);
     if (emailExists) {
       Swal.fire('Error', 'El correo ingresado ya está registrado. Por favor usar un correo diferente.', 'error');
       return;
     }
 
+    // Validacion de contraseña
     if (form.password !== form.confirmPassword) {
       Swal.fire('Error', 'Las contraseñas no coinciden', 'error');
       return;
     }
 
     const userData = {
-      ...form,
       name: form.name,
       birthdate: form.birthdate,
       email: form.email,
@@ -83,21 +102,14 @@ const CreateUser = () => {
         await createUser(userData);
       }
 
-      // handleClear();
-      setForm({
-        name: '',
-        birthdate: '',
-        email: '',
-        password: '',
-        confirmPassword: ''
-      });
-      setImageFile(null);
-      setPreviewUrl('');
+      // Limpiar formulario
+      handleClear();
       navigate("/users/list");
     } catch (error) {
       console.error(error);
     }
   };
+
 
   return (
     <DefaultLayout>
@@ -131,6 +143,7 @@ const CreateUser = () => {
                       className="form-control"
                       value={form.birthdate}
                       onChange={handleChange}
+                      max={getMaxBirthdate()}
                       required
                     />
                   </div>

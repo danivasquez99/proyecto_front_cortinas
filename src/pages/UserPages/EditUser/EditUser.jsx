@@ -59,6 +59,18 @@ const EditUser = () => {
     }));
   };
 
+  const isAtLeast15YearsOld = (birthdate) => {
+    const birthYear = new Date(birthdate).getFullYear();
+    const currentYear = new Date().getFullYear();
+    return currentYear - birthYear >= 15;
+  };
+
+  const getMaxBirthdate = () => {
+    const today = new Date();
+    today.setFullYear(today.getFullYear() - 15);
+    return today.toISOString().split("T")[0];
+  };
+
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     setImageFile(file || null);
@@ -70,15 +82,21 @@ const EditUser = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    // validación de edad mínima
+    if (!isAtLeast15YearsOld(form.birthdate)) {
+      Swal.fire('Error', 'El usuario debe tener al menos 15 años.', 'error');
+      return;
+    }
+
+    // validación de correo unico o sin cambios
     const emailExists = await checkEmailExists(form.email);
 
-    // Si el email fue modificado Y ya existe en otro usuario → mostrar error
     if (form.email !== originalEmail && emailExists) {
       Swal.fire('Error', 'El correo ya está registrado. Usa uno diferente.', 'error');
       return;
     }
 
-    // Validación de contraseña solo si se intenta cambiar
+    // validación de contraseñas
     if (form.password !== '') {
       if (form.password !== form.confirmPassword) {
         Swal.fire('Error', 'Las contraseñas no coinciden', 'error');
@@ -88,7 +106,7 @@ const EditUser = () => {
 
     const formatDate = (dateString) => {
       if (!dateString) return "";
-      return dateString.slice(0, 10); // truncar si viene con "T..." o más
+      return dateString.slice(0, 10);
     };
 
     const userData = {
@@ -99,7 +117,6 @@ const EditUser = () => {
       role: form.role
     };
 
-    // Solo incluye la contraseña si fue modificada
     if (form.password !== '') {
       userData.password = form.password;
     }
@@ -107,14 +124,10 @@ const EditUser = () => {
     try {
       if (imageFile) {
         const success = await updateUserWithImage(userData, imageFile);
-
-        // se obtiene el usuario actualizado desde backend (ya con imagen)
-        // para cargar la nueva foto en su perfil
         const updatedUser = await getUserById(userData.idUser);
         if (updatedUser) {
           localStorage.setItem("user", JSON.stringify(updatedUser));
         }
-
         if (!success) return;
       } else {
         await updateUser(userData);
@@ -126,6 +139,7 @@ const EditUser = () => {
       console.error("Error actualizando el usuario:", error);
     }
   };
+
 
   const handleCancel = () => {
     navigate("/users/list");
@@ -162,6 +176,7 @@ const EditUser = () => {
                       name="birthdate"
                       className="form-control"
                       value={form.birthdate}
+                      max={getMaxBirthdate()}
                       onChange={handleChange}
                       required
                     />
