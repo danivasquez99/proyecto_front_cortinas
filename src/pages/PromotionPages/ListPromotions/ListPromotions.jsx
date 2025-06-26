@@ -40,32 +40,6 @@ const ListPromotions = () => {
         setPage(0);
     };
 
-    /*
-    const promotionData = pagedPromotions.map((promotion, index) => [
-        page * itemsPerPage + index + 1,
-        promotion.title,
-        promotion.discount.toString() ?? 'N/A',
-        promotion.startDate ?? 'N/A',
-        promotion.endDate ?? 'N/A',
-        promotion.creationDate ?? 'N/A',
-        promotion.imageUrl ? (
-            <img
-                src={promotion.imageUrl}
-                alt={promotion.title}
-                style={{ width: '60px', height: '60px', objectFit: 'cover', borderRadius: '8px' }}
-            />
-        ) : (
-            <span>Sin imagen</span>
-        ),
-        <ActionButtons
-            key={promotion.idPromotion}
-            id={promotion.idPromotion}
-            type="promotions"
-            onSuccess={loadPromotions}
-        />
-    ]);
-    */
-
     const handleDelete = async (idPromotion) => {
         try {
             await deletePromotion(idPromotion);

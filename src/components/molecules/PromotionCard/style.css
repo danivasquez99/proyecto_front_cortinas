@@ -1,0 +1,84 @@
+.promotion-card {
+  background: white;
+  border-radius: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  padding: 1.5rem;
+  width: 300px;
+  margin: 1rem;
+  position: relative;
+  text-align: center;
+  transition: transform 0.2s ease;
+}
+
+.promotion-card:hover {
+  transform: translateY(-4px);
+}
+
+.promotion-icon-container {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto 1rem;
+  border-radius: 50%;
+  background: white;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.promotion-icon {
+  width: 50px;
+  height: 50px;
+  object-fit: contain;
+}
+
+.promotion-title {
+  color: #8a0000;
+  font-weight: bold;
+  font-size: 1.1rem;
+}
+
+.promotion-dates {
+  color: #777;
+  font-size: 0.9rem;
+}
+
+.promotion-description {
+  color: #444;
+  font-size: 0.95rem;
+  margin: 0.5rem 0;
+}
+
+.promotion-discount {
+  font-weight: bold;
+  color: #111;
+  margin-bottom: 1rem;
+}
+
+.ver-mas-btn {
+  background-color: #8a0000;
+  color: white;
+  border: none;
+  padding: 0.6rem 1rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.ver-mas-btn:hover {
+  background-color: #a00000;
+}
+
+.promotion-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+  margin-bottom: 1.5rem;
+}
+
+.promotion-title {
+  margin-top: 0.75rem;
+  margin-bottom: 0.75rem;
+}

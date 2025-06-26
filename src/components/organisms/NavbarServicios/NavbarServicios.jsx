@@ -1,9 +1,15 @@
 import React from "react";
-import { Link } from "react-router-dom";
-import "./style.css";
+import { Link,useNavigate } from "react-router-dom";
+import { getUser } from "../../../services/AuthenticationService";
 import LoggedUserMenu from "../../../pages/UserPages/LoggedUserMenu/LoggedUserMenu";
+import "./style.css";
 
 const NavbarServicios = () => {
+  const navigate = useNavigate();
+  const user = getUser();
+
+  const promotionsPath = user?.role?.toLowerCase() === "admin" ? "/promotions/list" : "/promotions/enabled";
+  
   return (
     <nav className="navbar-servicios">
       <div className="navbar-logo">
@@ -48,7 +54,7 @@ const NavbarServicios = () => {
           </div>
         </div>
 
-        <Link to="/promotions/list">Promociones</Link>
+        <Link to={promotionsPath}>Promociones</Link>
         <Link to="/rolesPermissions">Roles y Permisos</Link>
         <Link to="/raffles/list">Sorteos</Link>
 

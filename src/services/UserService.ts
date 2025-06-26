@@ -1,6 +1,7 @@
 import $ from 'jquery';
 import { loadLuminaScript } from '../utils/lumina';
 import { User, UserFormData } from '../types/User';
+import Swal from 'sweetalert2';
 
 declare function msg(options: any): void;
 
@@ -222,23 +223,39 @@ export const createUserWithImage = async (
 };
 
 export const deleteUser = async (idUser: number): Promise<void> => {
+  try {
+    const resGet = await fetch(`${BASE_URL}/getById?userId=${idUser}`);
+    if (!resGet.ok) {
+      await Swal.fire('Error', `No se pudo obtener el usuario con ID ${idUser}`, 'error');
+      return;
+    }
 
-  if (!(await confirmAction('¿Eliminar usuario?', `¿Eliminar ID ${idUser}?`))) return;
+    const user: User = await resGet.json();
 
-  return new Promise((resolve, reject) => {
-    $.ajax({
-      url: `${BASE_URL}/delete?userId=${idUser}`,
-      method: 'DELETE',
-      success: async (_d, _s, xhr) => {
-        if (Math.floor(xhr.status / 100) === 2) {
-          await showSuccess('Usuario eliminado'); resolve();
-        } else {
-          await showError(`Error inesperado: ${xhr.status}`); reject(xhr);
-        }
-      },
-      error: async (xhr) => { await showError(`Error al eliminar: ${xhr.status}`); reject(xhr); }
+    const result = await Swal.fire({
+      title: `¿Eliminar a "${user.name}"?`,
+      text: 'Esta acción no se puede deshacer.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, eliminar',
+      cancelButtonText: 'Cancelar',
     });
-  });
+
+    if (!result.isConfirmed) return;
+
+    const res = await fetch(`${BASE_URL}/delete?userId=${idUser}`, {
+      method: 'DELETE',
+    });
+
+    if (!res.ok) {
+      throw new Error(`Error ${res.status} al eliminar el usuario`);
+    }
+
+    await Swal.fire('¡Eliminado!', `"${user.name}" fue eliminado correctamente.`, 'success');
+  } catch (error) {
+    console.error(error);
+    await Swal.fire('Error', 'Ocurrió un problema al eliminar el usuario.', 'error');
+  }
 };
 
 export const updateUser = async (user: User): Promise<void> => {

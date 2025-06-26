@@ -26,6 +26,7 @@ import Login from './pages/Login/Login';
 import ListPromotions from './pages/PromotionPages/ListPromotions/ListPromotions';
 import CreatePromotion from './pages/PromotionPages/CreatePromotion/CreatePromotion';
 import EditPromotion from './pages/PromotionPages/EditPromotion/EditPromotion';
+import PromotionsClientPage from './pages/PromotionPages/PromotionsClientPage/PromotionsClientPage';
 
 import ListUsers from './pages/UserPages/ListUsers/ListUsers';
 import CreateUser from './pages/UserPages/CreateUser/CreateUser'
@@ -65,10 +66,11 @@ function App() {
         <Route path="/raffles/new" element={<FormRaffle />} />
         <Route path="/raffles/edit/:id" element={<FormRaffle />} />
 
-        {/*CRUD Promociones*/}
+        {/*Promociones*/}
         <Route path="/promotions/list" element={<ListPromotions />} />
         <Route path="/promotions/edit/:idPromotion" element={<EditPromotion />} />
         <Route path="/promotions/create" element={<CreatePromotion />} />
+        <Route path="/promotions/enabled" element={<PromotionsClientPage />} />
         
       </Routes>
     </BrowserRouter>

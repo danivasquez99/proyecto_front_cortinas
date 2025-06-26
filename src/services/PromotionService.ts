@@ -1,8 +1,8 @@
-// src/services/PromotiontService.ts
 import $ from 'jquery';
 import { loadLuminaScript } from '../utils/lumina';
 import { getAuthCredentials } from './authService';
 import { Promotion, PromotionFormData } from '../types/Promotion';
+import Swal from 'sweetalert2';
 
 function withAuth(url: string): string {
   const { email, password } = getAuthCredentials();
@@ -134,6 +134,42 @@ export const fetchPromotions = async (): Promise<Promotion[]> => {
   }
 };
 
+export const fetchEnabledPromotions = async (): Promise<Promotion[]> => {
+  try {
+    const res = await fetch(`${BASE_URL}/enabled`);
+    if (res.ok) {
+      const json = await res.json();
+      const rawData = Array.isArray(json) ? json : json.data;
+
+      if (!Array.isArray(rawData)) {
+        throw new Error('La respuesta del servidor no es un arreglo de promociones.');
+      }
+
+      const adaptedData = rawData.map((promotion) => ({
+        ...promotion,
+        id: promotion.idPromotion,
+      }));
+
+      return adaptedData;
+    } else if (res.status === 204) {
+      return [];
+    } else {
+      throw new Error(`Error ${res.status} al obtener promociones activas`);
+    }
+  } catch (error: any) {
+    await loadLuminaScript();
+    msg({
+      theme: 'error',
+      title: 'Error al cargar promociones activas',
+      text: error.message,
+      duration: 3000,
+      position: 'center',
+    });
+    return [];
+  }
+};
+
+
 export const getPromotionById = async (idPromotion: number): Promise<Promotion | null> => {
   return new Promise((resolve, reject) => {
     $.ajax({
@@ -141,7 +177,7 @@ export const getPromotionById = async (idPromotion: number): Promise<Promotion |
       method: 'GET',
       success: async (data) => {
         await loadLuminaScript();
-        
+
         resolve(data);
       },
       error: async (xhr) => {
@@ -171,7 +207,7 @@ export const getPromotionById = async (idPromotion: number): Promise<Promotion |
 };
 
 export const createPromotion = async (promotion: Promotion): Promise<void> => {
-    
+
   if (!(await confirmAction('¿Crear promoción?', `¿Deseas crear "${promotion.title}"?`))) return;
 
   return new Promise((resolve, reject) => {
@@ -181,17 +217,17 @@ export const createPromotion = async (promotion: Promotion): Promise<void> => {
       contentType: 'application/json',
       data: JSON.stringify(promotion),
       success: async (_d, _s, xhr) => {
-        if (xhr.status === 201) { 
-          await showSuccess('Promoción creada'); 
-          resolve(); 
-        }else { 
-          await showError(`Error inesperado: ${xhr.status}`); 
-          reject(xhr); 
+        if (xhr.status === 201) {
+          await showSuccess('Promoción creada');
+          resolve();
+        } else {
+          await showError(`Error inesperado: ${xhr.status}`);
+          reject(xhr);
         }
       },
-      error: async (xhr) => { 
-        await showError(`Error al crear: ${xhr.status}`); 
-        reject(xhr); 
+      error: async (xhr) => {
+        await showError(`Error al crear: ${xhr.status}`);
+        reject(xhr);
       }
     });
   });
@@ -208,21 +244,21 @@ export const createPromotionWithImage = async (
     formData.append('discount', promotionData.discount.toString());
     formData.append('startDate', promotionData.startDate);
     formData.append('endDate', promotionData.endDate);
-    
+
     formData.append('image', imageFile);
-    
+
     return new Promise((resolve) => {
       $.ajax({
         url: `${BASE_URL}/create/with-image`,
         type: 'POST',
         data: formData,
-        processData: false, 
+        processData: false,
         contentType: false,
-        success: async function() {
+        success: async function () {
           await showSuccess('Promoción creada exitosamente');
           resolve(true);
         },
-        error: async function(jqXHR) {
+        error: async function (jqXHR) {
           console.error('Error al crear la promoción con imagen:', jqXHR.responseText);
           await showError(`Error al crear promoción: ${jqXHR.status} ${jqXHR.statusText}`);
           resolve(false);
@@ -237,23 +273,39 @@ export const createPromotionWithImage = async (
 };
 
 export const deletePromotion = async (idPromotion: number): Promise<void> => {
+  try {
+    const resGet = await fetch(`${BASE_URL}/getById?promotionId=${idPromotion}`);
+    if (!resGet.ok) {
+      await Swal.fire('Error', `No se pudo obtener la promoción con ID ${idPromotion}`, 'error');
+      return;
+    }
 
-  if (!(await confirmAction('¿Eliminar promoción?', `¿Eliminar ID ${idPromotion}?`))) return;
-  
-  return new Promise((resolve, reject) => {
-    $.ajax({
-      url: `${BASE_URL}/delete?promotionId=${idPromotion}`,
-      method: 'DELETE',
-      success: async (_d, _s, xhr) => {
-        if (Math.floor(xhr.status / 100) === 2) { 
-          await showSuccess('Promoción eliminada'); resolve(); 
-        }else { 
-          await showError(`Error inesperado: ${xhr.status}`); reject(xhr); 
-        }
-      },
-      error: async (xhr) => { await showError(`Error al eliminar: ${xhr.status}`); reject(xhr); }
+    const promotion: Promotion = await resGet.json();
+
+    const result = await Swal.fire({
+      title: `¿Eliminar "${promotion.title}"?`,
+      text: 'Esta acción no se puede deshacer.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Sí, eliminar',
+      cancelButtonText: 'Cancelar',
     });
-  });
+
+    if (!result.isConfirmed) return;
+
+    const res = await fetch(`${BASE_URL}/delete?promotionId=${idPromotion}`, {
+      method: 'DELETE',
+    });
+
+    if (!res.ok) {
+      throw new Error(`Error ${res.status} al eliminar la promoción`);
+    }
+
+    await Swal.fire('¡Eliminada!', `"${promotion.title}" fue eliminada correctamente.`, 'success');
+  } catch (error) {
+    console.error(error);
+    await Swal.fire('Error', 'Ocurrió un problema al eliminar la promoción.', 'error');
+  }
 };
 
 export const updatePromotion = async (promotion: Promotion): Promise<void> => {
