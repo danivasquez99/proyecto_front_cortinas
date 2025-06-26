@@ -1,80 +1,73 @@
-// src/pages/EditProducts/EditProducts.jsx
-import React, { useEffect, useState, useRef } from 'react'; // Añadir useRef
-import { useParams, useNavigate } from 'react-router-dom';
-import DefaultLayout from '../../components/templates/DefaultLayout';
-import { getProductById, updateProduct, updateProductWithImage } from '../../services/productService';
-import 'bootstrap/dist/css/bootstrap.min.css';
+import React, { useEffect, useState, useRef } from "react";
+import { useParams, useNavigate } from "react-router-dom";
+import DefaultLayout from "../../components/templates/DefaultLayout";
+import { updateProductWithImageFlow } from "../../flows/productImageFlow";
+import { fetchProductById } from "../../services/productService";
+import { fixToISODate } from "../../utils/dateUtils";
+import { loadLuminaScript } from "../../utils/lumina";
+import "bootstrap/dist/css/bootstrap.min.css";
+
+// Función para mostrar errores y éxitos
+const showLumina = async (theme, title, text) => {
+  await loadLuminaScript();
+  const msg = window.msg;
+  if (typeof msg === "function") {
+    msg({ theme, title, text, duration: 3000, position: "center" });
+  } else {
+ 
+  }
+};
 
 const EditProducts = () => {
   const { id } = useParams();
   const navigate = useNavigate();
+  const fileInputRef = useRef(null);
 
-  const fileInputRef = useRef(null); // Referencia para el input de archivo
-
-  const isoToFormDate = (isoDate) => {
-    if (!isoDate) return getTodayDate();
-    const date = new Date(isoDate);
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    return `${year}-${month}-${day}`;
-  };
-
-
-  const getTodayDate = () => {
-    const today = new Date();
-    const day = String(today.getDate()).padStart(2, '0');
-    const month = String(today.getMonth() + 1).padStart(2, '0');
-    const year = today.getFullYear();
-    return `${year}-${month}-${day}`;
-  };
+  const getTodayDate = () => new Date().toISOString().split("T")[0];
 
   const getMinDate = () => {
     const today = new Date();
     const oneYearAgo = new Date(today.getFullYear() - 1, today.getMonth(), today.getDate());
-    return oneYearAgo.toISOString().split('T')[0];
+    return oneYearAgo.toISOString().split("T")[0];
   };
 
   const [form, setForm] = useState({
-    name: '',
-    description: '',
-    price: '',
-    stock: '',
-    description: '',
+    name: "",
+    details: "",
+    price: "",
+    stock: "",
     entryDate: getTodayDate(),
+    imageUrl: "",
   });
 
+  const [originalProduct, setOriginalProduct] = useState(null);
   const [imageFile, setImageFile] = useState(null);
-  const [imageError, setImageError] = useState('');
+  const [imageError, setImageError] = useState("");
   const [imagePreview, setImagePreview] = useState(null);
-
-  const formatDateToDMY = (dateStr) => {
-    const [year, month, day] = dateStr.split('-');
-    return `${day}-${month}-${year}`;
-  };
-
 
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const product = await getProductById(id);
+        const product = await fetchProductById(parseInt(id, 10));
+        const cleanedDate = fixToISODate(product.entryDate);
+
         setForm({
-          name: product.name || '',
-          description: product.description || '',
-          price: product.price || '',
-          stock: product.stock || '',
-          description: product.description || '',
-          entryDate: isoToFormDate(product.entryDate)
+          name: product.name,
+          details: product.details || "",
+          price: product.price.toString(),
+          stock: product.stock.toString(),
+          entryDate: cleanedDate,
+          imageUrl: product.imageUrl || "",
         });
-        if (product.imageUrl) {
-          setImagePreview(product.imageUrl);
-        }
+
+        setOriginalProduct(product);
+        if (product.imageUrl) setImagePreview(product.imageUrl);
       } catch (err) {
-        console.error('Error al cargar producto:', err);
-        navigate('/products/list');
+        await showLumina("error", "Error", "No se pudo cargar el producto");
+        navigate("/products/list");
       }
     };
-    fetchData();
+    if (id) fetchData();
   }, [id, navigate]);
 
   const handleChange = (e) => {
@@ -84,78 +77,114 @@ const EditProducts = () => {
 
   const handleFileChange = (e) => {
     const file = e.target.files[0];
-    setImageError('');
+    setImageError("");
+    setImageFile(null);
     setImagePreview(null);
-    setImageFile(null); // Resetear siempre el archivo primero
 
     if (!file) return;
 
-    const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp', 'image/bmp'];
+    const validTypes = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/bmp"];
     const maxSize = 5 * 1024 * 1024;
 
     if (!validTypes.includes(file.type)) {
-      setImageError('Tipo de imagen no válido.');
+      setImageError("Tipo de imagen no válido.");
       return;
     }
 
     if (file.size > maxSize) {
-      setImageError('La imagen excede el tamaño permitido.');
-      return;
-    }
-
-    if (!validTypes.includes(file.type)) {
-      setImageError('Tipo de imagen no válido.');
-      if (fileInputRef.current) {
-        fileInputRef.current.value = ''; // Resetear input
-      }
-      return;
-    }
-
-    if (file.size > maxSize) {
-      setImageError('La imagen excede el tamaño permitido.');
-      if (fileInputRef.current) {
-        fileInputRef.current.value = ''; // Resetear input
-      }
+      setImageError("La imagen excede el tamaño permitido (máx 5MB).");
       return;
     }
 
     setImageFile(file);
     const reader = new FileReader();
-    reader.onload = (e) => setImagePreview(e.target.result);
+    reader.onload = (e) => setImagePreview(e.target?.result);
     reader.readAsDataURL(file);
+  };
+
+  const validateInputs = async () => {
+    const { name, details, price, stock, entryDate } = form;
+
+    if (!name.trim() || name.length < 3) {
+      await showLumina("error", "Nombre inválido", "Debe tener al menos 3 caracteres.");
+      return false;
+    }
+
+    if (details.length > 300) {
+      await showLumina("error", "Detalles demasiado largos", "Máximo 300 caracteres.");
+      return false;
+    }
+
+    const parsedPrice = parseFloat(price);
+    if (isNaN(parsedPrice) || parsedPrice <= 0 || parsedPrice > 999999.99) {
+      await showLumina("error", "Precio inválido", "Debe ser mayor a 0 y menor a 1,000,000.");
+      return false;
+    }
+
+    if (!/^\d+(\.\d{1,2})?$/.test(price)) {
+      await showLumina("error", "Formato de precio", "Máximo 2 decimales permitidos.");
+      return false;
+    }
+
+    const parsedStock = parseInt(stock, 10);
+    if (isNaN(parsedStock) || parsedStock < 0 || parsedStock > 999999) {
+      await showLumina("error", "Stock inválido", "Debe ser un número entero entre 0 y 999999.");
+      return false;
+    }
+
+    if (!/^\d+$/.test(stock)) {
+      await showLumina("error", "Formato de stock", "No se permiten decimales.");
+      return false;
+    }
+
+    const selectedDate = new Date(entryDate);
+    const today = new Date();
+    const minDate = new Date(getMinDate());
+
+    if (selectedDate > today) {
+      await showLumina("error", "Fecha inválida", "No puede ser futura.");
+      return false;
+    }
+
+    if (selectedDate < minDate) {
+      await showLumina("error", "Fecha inválida", "No puede tener más de 1 año.");
+      return false;
+    }
+
+    return true;
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    const selectedDate = new Date(form.entryDate);
-    const today = new Date();
-    today.setHours(23, 59, 59, 999);
-    if (selectedDate > today) {
-      alert('La fecha no puede ser futura.');
+
+    if (!await validateInputs()) return;
+
+    if (!originalProduct) {
+      await showLumina("error", "Error", "Producto original no cargado.");
       return;
     }
 
-    const data = {
-      ...form,
+    const updatedProduct = {
+      ...originalProduct,
+      name: form.name.trim(),
+      details: form.details.trim(),
       price: parseFloat(form.price),
       stock: parseInt(form.stock, 10),
+      entryDate: form.entryDate,
+      imageUrl: form.imageUrl,
     };
 
     try {
-      if (imageFile) {
-        await updateProductWithImage(id, data, imageFile);
-      } else {
-        await updateProduct(id, data);
-      }
-      navigate('/products/list');
+      await updateProductWithImageFlow(parseInt(id, 10), updatedProduct, imageFile);
+      await showLumina("success", "¡Éxito!", "Producto actualizado correctamente.");
+      navigate("/products/list");
     } catch (err) {
       console.error(err);
+      await showLumina("error", "Error", "No se pudo actualizar el producto.");
     }
   };
 
-  const handleCancel = () => {
-    navigate('/products/list');
-  };
+  const handleCancel = () => navigate("/products/list");
 
   return (
     <DefaultLayout>
@@ -168,48 +197,46 @@ const EditProducts = () => {
               </div>
               <div className="card-body">
                 <form onSubmit={handleSubmit}>
-
+                  {/* Nombre */}
                   <div className="mb-3">
-                    <label htmlFor="name" className="form-label">Nombre del Producto</label>
-                    <input type="text" className="form-control" id="name" name="name" value={form.name} onChange={handleChange} required />
+                    <label className="form-label">Nombre del Producto</label>
+                    <input type="text" className="form-control" name="name" value={form.name} onChange={handleChange} required />
                   </div>
 
+                  {/* Detalles */}
                   <div className="mb-3">
-                    <label htmlFor="description" className="form-label">Detalles</label>
-                    <input type="text" className="form-control" id="description" name="description" value={form.description} onChange={handleChange} />
+                    <label className="form-label">Detalles</label>
+                    <textarea className="form-control" name="details" value={form.details} onChange={handleChange} maxLength="300" />
                   </div>
 
+                  {/* Precio */}
                   <div className="mb-3">
-                    <label htmlFor="price" className="form-label">Precio</label>
-                    <input type="number" className="form-control" id="price" name="price" value={form.price} onChange={handleChange} required />
+                    <label className="form-label">Precio</label>
+                    <input type="number" className="form-control" name="price" value={form.price} onChange={handleChange} required step="0.01" min="0" max="999999.99" />
                   </div>
 
+                  {/* Stock */}
                   <div className="mb-3">
-                    <label htmlFor="stock" className="form-label">Cantidad en stock</label>
-                    <input type="number" className="form-control" id="stock" name="stock" value={form.stock} onChange={handleChange} />
+                    <label className="form-label">Cantidad en stock</label>
+                    <input type="number" className="form-control" name="stock" value={form.stock} onChange={handleChange} required min="0" max="999999" step="1" />
                   </div>
 
+                  {/* Fecha */}
                   <div className="mb-3">
-                    <label htmlFor="entryDate" className="form-label">Fecha de Ingreso</label>
-                    <input type="date" className="form-control" id="entryDate" name="entryDate" value={form.entryDate} onChange={handleChange} min={getMinDate()} max={getTodayDate()} required />
-                    <div className="form-text">Solo se permiten fechas desde hace un año hasta hoy.</div>
+                    <label className="form-label">Fecha de Ingreso</label>
+                    <input type="date" className="form-control" name="entryDate" value={form.entryDate} onChange={handleChange} required min={getMinDate()} max={getTodayDate()} />
                   </div>
 
+                  {/* Imagen */}
                   <div className="mb-3">
-                    <label htmlFor="image" className="form-label">Imagen del Producto</label>
-                    <input type="file" className="form-control" id="image" name="image" accept="image/jpeg,image/jpg,image/png,image/gif,image/webp,image/bmp" onChange={handleFileChange} ref={fileInputRef} />
-                    {imageError && <div className="alert alert-danger mt-2 py-2">{imageError}</div>}
-                    {imageFile && !imageError && <div className="alert alert-success mt-2 py-2">Imagen seleccionada: {imageFile.name}</div>}
-                    {imagePreview && !imageError && (
-                      <div className="mt-3">
-                        <label className="form-label">Vista previa:</label>
-                        <div className="border rounded p-2 bg-light">
-                          <img src={imagePreview} alt="Vista previa del producto" className="img-fluid rounded shadow-sm" style={{ maxHeight: '200px', objectFit: 'contain', display: 'block', margin: '0 auto' }} />
-                        </div>
-                      </div>
-                    )}
+                    <label className="form-label">Imagen del Producto</label>
+                    <input type="file" className="form-control" accept="image/*" onChange={handleFileChange} ref={fileInputRef} />
+                    {imageError && <div className="alert alert-danger mt-2">{imageError}</div>}
+                    {imageFile && <div className="alert alert-success mt-2">Imagen seleccionada: {imageFile.name}</div>}
+                    {imagePreview && <div className="mt-3 text-center"><img src={imagePreview} alt="Vista previa" className="img-fluid rounded shadow" style={{ maxHeight: "200px" }} /></div>}
                   </div>
 
+                  {/* Botones */}
                   <div className="d-flex justify-content-between gap-2 mt-4">
                     <button type="submit" className="btn btn-primary w-100">Actualizar</button>
                     <button type="button" onClick={handleCancel} className="btn btn-secondary w-100">Cancelar</button>
