@@ -7,6 +7,7 @@ import "./style.css";
 import logo from "../../../components/atoms/Image/logomasnombre.png";
 import { useNavigate } from "react-router-dom";
 import { createQuotation } from "./quotationService";
+import { formatCRC } from '../../../utils/format';
 
 const QuotationPage = () => {
   const [materials, setMaterials] = useState([]);
@@ -22,7 +23,6 @@ const QuotationPage = () => {
     fetchMaterials().then(setMaterials);
   }, []);
 
-  // Fallback sencillo de alerta nativa
   const showError = (message) => {
     window.alert(message);
   };
@@ -54,81 +54,96 @@ const QuotationPage = () => {
       price,
     };
 
-    setWindows((prev) => [...prev, newWindow]);
-    setApproximateTotal((prev) => prev + price);
+    setWindows(prev => [...prev, newWindow]);
+    setApproximateTotal(prev => prev + price);
     setWidth("");
     setHeight("");
   };
 
-const handleGeneratePDF = async () => {
-  if (windows.length === 0) {
-    showError("Debe agregar al menos una ventana para generar la cotización.");
-    return;
-  }
+  const handleGeneratePDF = async () => {
+    if (windows.length === 0) {
+      showError("Debe agregar al menos una ventana para generar la cotización.");
+      return;
+    }
 
-  try {
-    const newQuotation = {
-      description: "Cotización generada automáticamente por el usuario 1",
-      status: "pendiente",
-      estimatedTotal: approximateTotal,
-      userId: 1,
-    };
+    try {
+      // 1) Generar descripción sin precio y separada por " || "
+      const descriptionParts = windows.map(win =>
+        `${win.materialName} — Color: ${win.color} — ${win.width}m x ${win.height}m`
+      );
+      const descriptionText = descriptionParts.join(" || ");
 
-    await createQuotation(newQuotation);
+      // 2) Crear cotización en el backend
+      const newQuotation = {
+        description: descriptionText,
+        status: "pendiente",
+        estimatedTotal: approximateTotal,
+        userId: 1,
+      };
+      await createQuotation(newQuotation);
+      window.alert("Cotización generada con éxito");
 
-    // Aquí mostramos la alerta nativa de éxito
-    window.alert("Cotizacion generada con exito");
+      // 3) Generar PDF (sin cambios)
+      const doc = new jsPDF();
+      doc.setFillColor(124, 0, 0);
+      doc.rect(0, 0, 210, 30, "F");
+      doc.addImage(logo, "PNG", 10, 5, 20, 20);
 
-    const doc = new jsPDF();
-    doc.setFillColor(124, 0, 0);
-    doc.rect(0, 0, 210, 30, "F");
-    doc.addImage(logo, "PNG", 10, 5, 20, 20);
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(18);
+      doc.setFont("helvetica", "bold");
+      doc.text("Cortinas DecoPococí", 35, 18);
 
-    doc.setTextColor(255, 255, 255);
-    doc.setFontSize(18);
-    doc.setFont("helvetica", "bold");
-    doc.text("Cortinas DecoPococí", 35, 18);
+      doc.setTextColor(0);
+      doc.setFontSize(12);
+      doc.setFont("helvetica", "normal");
+      doc.text("Cotización automática aproximada", 14, 40);
+      doc.setFont("helvetica", "italic");
+      doc.text(
+        "Nota: El precio generado es únicamente un aproximado. No incluye transporte ni costos de instalación.",
+        14, 48
+      );
+      doc.setFont("helvetica", "normal");
+      doc.text("Correo:   l_bbr13@hotmail.com",       14, 56);
+      doc.text("Teléfono: +506 8671-4763",            14, 64);
+      doc.text("Dirección: Guápiles, Limón, Costa Rica", 14, 72);
 
-    doc.setTextColor(0);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(12);
-    doc.text("Cotización automática aproximada", 14, 40);
+      autoTable(doc, {
+        startY: 80,
+        head: [["Material", "Color", "Ancho (m)", "Alto (m)", "Precio estimado"]],
+        body: windows.map(win => [
+          win.materialName,
+          win.color,
+          win.width,
+          win.height,
+          formatCRC(win.price).replace(/^₡/, "CRC")
+        ]),
+        theme: "grid",
+        headStyles: {
+          fillColor: [124, 0, 0],
+          textColor: 255,
+          fontStyle: "bold",
+          halign: "center",
+        },
+        bodyStyles: { halign: "center" },
+        alternateRowStyles: { fillColor: [245, 245, 245] },
+      });
 
-    autoTable(doc, {
-      startY: 75,
-      head: [["Material", "Color", "Ancho (m)", "Alto (m)", "Precio estimado"]],
-      body: windows.map((win) => [
-        win.materialName,
-        win.color,
-        win.width,
-        win.height,
-        `c${win.price.toFixed(2)}`,
-      ]),
-      theme: "grid",
-      headStyles: {
-        fillColor: [124, 0, 0],
-        textColor: 255,
-        fontStyle: "bold",
-        halign: "center",
-      },
-      bodyStyles: { halign: "center" },
-      alternateRowStyles: { fillColor: [245, 245, 245] },
-    });
+      const finalY = doc.lastAutoTable.finalY + 10;
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(12);
+      doc.text(
+        `Total Aproximado: ${formatCRC(approximateTotal).replace(/^₡/, "CRC")}`,
+        14,
+        finalY
+      );
 
-    doc.setFontSize(12);
-    doc.setFont("helvetica", "bold");
-    doc.text(
-      `Total Aproximado: c${approximateTotal.toFixed(2)}`,
-      14,
-      doc.lastAutoTable.finalY + 10
-    );
-    doc.save("cotizacion_decopococi.pdf");
-  } catch (error) {
-    console.error("Error al crear la cotización:", error);
-    showError("Error al generar la cotización en PDF.");
-  }
-};
-
+      doc.save("cotizacion_decopococi.pdf");
+    } catch (error) {
+      console.error("Error al crear la cotización o el PDF:", error);
+      showError("Error al generar la cotización en PDF.");
+    }
+  };
 
   return (
     <DefaultLayout>
@@ -148,12 +163,7 @@ const handleGeneratePDF = async () => {
             href="https://wa.me/50686714763"
             target="_blank"
             rel="noopener noreferrer"
-            style={{
-              fontSize: "18px",
-              padding: "15px 40px",
-              backgroundColor: "#7C0000",
-              color: "white",
-            }}
+            style={{ fontSize: "18px", padding: "15px 40px", backgroundColor: "#7C0000", color: "white" }}
           >
             Contactar agente (WhatsApp)
           </a>
@@ -171,14 +181,14 @@ const handleGeneratePDF = async () => {
           <select
             className="form-select"
             value={selectedMaterial?.id || ""}
-            onChange={(e) => {
-              const mat = materials.find((m) => m.id === parseInt(e.target.value));
+            onChange={e => {
+              const mat = materials.find(m => m.id === parseInt(e.target.value));
               setSelectedMaterial(mat || null);
               setColor("");
             }}
           >
             <option value="">Seleccione un material</option>
-            {materials.map((mat) => (
+            {materials.map(mat => (
               <option key={mat.id} value={mat.id}>
                 {mat.name} - {mat.description}
               </option>
@@ -216,7 +226,7 @@ const handleGeneratePDF = async () => {
                   type="number"
                   className="form-control"
                   value={width}
-                  onChange={(e) => setWidth(e.target.value)}
+                  onChange={e => setWidth(e.target.value)}
                 />
               </div>
               <div className="col-md-6">
@@ -225,7 +235,7 @@ const handleGeneratePDF = async () => {
                   type="number"
                   className="form-control"
                   value={height}
-                  onChange={(e) => setHeight(e.target.value)}
+                  onChange={e => setHeight(e.target.value)}
                 />
               </div>
             </div>
@@ -256,13 +266,13 @@ const handleGeneratePDF = async () => {
                 }}
                 title={win.color}
               />{" "}
-              | {win.width}m x {win.height}m = ₡{win.price.toFixed(2)}
+              | {win.width}m x {win.height}m = {formatCRC(win.price)}
             </li>
           ))}
         </ul>
 
         <div className="alert" style={{ backgroundColor: "#808080", color: "#fff" }}>
-          <strong>Precio APROXIMADO:</strong> ₡{approximateTotal.toFixed(2)}
+          <strong>Precio APROXIMADO:</strong> {formatCRC(approximateTotal)}
         </div>
 
         <button

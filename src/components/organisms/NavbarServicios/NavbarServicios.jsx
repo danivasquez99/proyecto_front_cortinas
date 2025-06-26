@@ -25,8 +25,8 @@ const NavbarServicios = () => {
         />
         <span className="navbar-brand-text">Cortinas DecoPococí</span>
       </div>
-      <div className="navbar-links">
 
+      <div className="navbar-links">
         <Link to="/">Inicio</Link>
         <Link to="/info">Sobre Nosotros</Link>
         <Link to="/services">Servicios</Link>
@@ -57,6 +57,29 @@ const NavbarServicios = () => {
           </div>
         )}
 
+        {/* Menú Servicios */}
+        <div className="nav-item-dropdown">
+          <Link to="/services" className="nav-link-dropdown">
+            Servicios ▼
+          </Link>
+          <div className="dropdown-menu">
+            <Link to="/services/admin" className="dropdown-item">Administrar Servicios</Link>
+          </div>
+        </div>
+
+        {/* Menú Cotizaciones */}
+        <div className="nav-item-dropdown">
+          <Link to="/services/quotation" className="nav-link-dropdown">
+            Cotizaciones ▼
+          </Link>
+          <div className="dropdown-menu">
+            <Link to="/QuotationActive" className="dropdown-item">Cotizaciones Activas</Link>
+            <Link to="/adminMaterial" className="dropdown-item">Inventario</Link>
+          </div>
+        </div>
+
+        {/* Nuevas rutas */}
+        <Link to="/list-users">Usuarios</Link>
         <Link to="/promotions/list">Promociones</Link>
         {isAdmin && <Link to="/rolesPermissions">Roles y Permisos</Link>}
         {/* Menú Sorteos con dropdown, operaciones CRUD solo para admin */}

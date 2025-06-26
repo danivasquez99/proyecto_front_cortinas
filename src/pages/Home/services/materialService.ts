@@ -29,6 +29,7 @@ export const deleteMaterial = async (id: number): Promise<void> => {
     if (!response.ok) throw new Error("Error al eliminar material");
   } catch (error) {
     console.error("Error al eliminar material:", error);
+    throw error;
   }
 };
 
@@ -50,16 +51,21 @@ export const createMaterial = async (
   }
 };
 
+// Actualizar un material existente
 export const updateMaterial = async (
   id: number,
   material: Omit<Material, "id">
 ): Promise<Material> => {
-  const response = await fetch(`${API_URL}/${id}`, {
-    method: "PUT",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(material),
-  });
-  if (!response.ok) throw new Error("Error al actualizar material");
-  return await response.json();
+  try {
+    const response = await fetch(`${API_URL}/${id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(material),
+    });
+    if (!response.ok) throw new Error("Error al actualizar material");
+    return await response.json();
+  } catch (error) {
+    console.error("Error al actualizar material:", error);
+    throw error;
+  }
 };
-

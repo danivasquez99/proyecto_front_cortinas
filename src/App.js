@@ -31,50 +31,52 @@ import ListUsers from './pages/UserPages/ListUsers/ListUsers';
 import CreateUser from './pages/UserPages/CreateUser/CreateUser'
 import EditUser from './pages/UserPages/EditUser/EditUser';
 
-import ListRaffles from './pages/Raffle/ListRaffle/ListRaffle';
-import FormRaffle from './pages/Raffle/FormRaffle/FormRaffle';
+
+import NotificationDefinitive from './components/organisms/NotificationDefinitive/NotificationDefinitive';
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/services" element={<ServicesPage />} />
-        <Route path="/services/quotation" element={<QuotationPage />} />
-        <Route path="/services/maintenance" element={<MaintenancePage />} />
-        <Route path="/services/carpeting" element={<CarpetingPage />} />
-        <Route path="/services/interior-design" element={<InteriorDesignPage />} />
-        <Route path="/services/admin" element={<AdminServicesPage />} />
-        <Route path="/products" element={<ProductsPage />} />
-        <Route path="/adminMaterial" element={<MaterialsAdminPage/>}/>
-        <Route path="/QuotationActive" element={<QuotationActive/>}/>
-        
-        {/* Ruta va a CRUD */}
-        <Route path="/products/list" element={<ListProduts />} />
-        <Route path="/products/edit/:id" element={<EditProduts />} />
-        <Route path="/products/new" element={<NewProducts />} />
+    <NotificationDefinitive>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Home />} />
+          <Route path="/services" element={<ServicesPage />} />
+          <Route path="/services/quotation" element={<QuotationPage />} />
+          <Route path="/services/maintenance" element={<MaintenancePage />} />
+          <Route path="/services/carpeting" element={<CarpetingPage />} />
+          <Route path="/services/interior-design" element={<InteriorDesignPage />} />
+          <Route path="/services/admin" element={<AdminServicesPage />} />
+          <Route path="/products" element={<ProductsPage />} />
+          <Route path="/adminMaterial" element={<MaterialsAdminPage />} />
+          <Route path="/QuotationActive" element={<QuotationActive />} />
 
-        <Route path="/order/list" element={<ListOrder />} />
-        <Route path="/orders/edit/:id" element={<EditOrder />} />
-        <Route path="/orders/new" element={<NewOrder />} />
+          {/* Ruta va a CRUD */}
+          <Route path="/products/list" element={<ListProduts />} />
+          <Route path="/products/edit/:id" element={<EditProduts />} />
+          <Route path="/products/new" element={<NewProducts />} />
 
-        <Route path="/rolesPermissions" element={<RolesPermissions />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/users/create" element={<CreateUser />} />
-        <Route path="/users/list" element={<ListUsers />} />
-        <Route path="/users/edit/:idUser" element={<EditUser />} />
+          <Route path="/order/list" element={<ListOrder />} />
+          <Route path="/orders/edit/:id" element={<EditOrder />} />
+          <Route path="/orders/new" element={<NewOrder />} />
 
-        <Route path="/raffles/list" element={<ListRaffles />} />
-        <Route path="/raffles/new" element={<FormRaffle />} />
-        <Route path="/raffles/edit/:id" element={<FormRaffle />} />
+          <Route path="/rolesPermissions" element={<RolesPermissions />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/users/create" element={<CreateUser />} />
+          <Route path="/users/list" element={<ListUsers />} />
+          <Route path="/users/edit/:idUser" element={<EditUser />} />
 
-        {/*CRUD Promociones*/}
-        <Route path="/promotions/list" element={<ListPromotions />} />
-        <Route path="/promotions/edit/:idPromotion" element={<EditPromotion />} />
-        <Route path="/promotions/create" element={<CreatePromotion />} />
-        
-      </Routes>
-    </BrowserRouter>
+          <Route path="/raffles/list" element={<ListRaffles />} />
+          <Route path="/raffles/new" element={<FormRaffle />} />
+          <Route path="/raffles/edit/:id" element={<FormRaffle />} />
+
+          {/*CRUD Promociones*/}
+          <Route path="/promotions/list" element={<ListPromotions />} />
+          <Route path="/promotions/edit/:idPromotion" element={<EditPromotion />} />
+          <Route path="/promotions/create" element={<CreatePromotion />} />
+
+        </Routes>
+      </BrowserRouter>
+    </NotificationDefinitive>
   );
 }
 
