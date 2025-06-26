@@ -1,4 +1,5 @@
 // UserService.ts
+// @ts-ignore
 import axiosInstance from "./Axios_Instance";
 import Swal from "sweetalert2";
 
@@ -144,3 +145,4 @@ export const getUserList = async (): Promise<User[]> => {
         throw error;
     }
 };
+

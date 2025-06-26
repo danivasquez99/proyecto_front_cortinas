@@ -1,9 +1,7 @@
-// src/types/Images.ts
-
-export interface ProductImage {
+export type ProductImage = {
   idImage: number;
-  productId: number;
   fileName: string;
   urlPath: string;
-  uploadedAt: string; // ISO string recibido desde el backend
-}
+  uploadedAt: string;     // LocalDateTime en Java → string en JSON
+  productId: number;      // Extraído de `product.idProduct`
+};

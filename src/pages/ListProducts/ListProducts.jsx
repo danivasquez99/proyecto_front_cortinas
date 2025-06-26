@@ -1,8 +1,45 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DefaultLayout from '../../components/templates/DefaultLayout';
-import { getAllProducts, deleteProduct } from '../../services/productService';
+import { deleteProductWithImageFlow, listProductsWithImagesFlow } from '../../flows/productImageFlow';
 import 'bootstrap/dist/css/bootstrap.min.css';
+import { formatCRC } from '../../utils/format';
+
+const formatDate = (input) => {
+  if (!input || typeof input !== 'string') return 'Fecha inválida';
+
+  try {
+    // Maneja formatos dd,MM,yyyy
+    let parts = input.split(',');
+    if (parts.length === 3) {
+      const [dd, mm, yyyy] = parts;
+      const isoFormat = `${yyyy}-${mm}-${dd}`;
+      const date = new Date(isoFormat);
+      if (!isNaN(date.getTime())) {
+        const day = date.getDate().toString().padStart(2, '0');
+        const month = (date.getMonth() + 1).toString().padStart(2, '0');
+        const year = date.getFullYear();
+        return `${day}/${month}/${year}`;
+      }
+    }
+
+    // Intenta parsear directamente si no venía con comas
+    const normalized = input.replace(/,/g, '-');
+    const fallbackDate = new Date(normalized);
+    if (!isNaN(fallbackDate.getTime())) {
+      const day = fallbackDate.getDate().toString().padStart(2, '0');
+      const month = (fallbackDate.getMonth() + 1).toString().padStart(2, '0');
+      const year = fallbackDate.getFullYear();
+      return `${day}/${month}/${year}`;
+    }
+
+    console.warn('Fecha inválida detectada:', input);
+    return 'Fecha inválida';
+  } catch (e) {
+    console.error('Error al formatear la fecha:', input, e);
+    return 'Fecha inválida';
+  }
+};
 
 const ListProducts = () => {
   const [products, setProducts] = useState([]);
@@ -14,7 +51,8 @@ const ListProducts = () => {
 
   const loadProducts = async () => {
     try {
-      const result = await getAllProducts();
+      const result = await listProductsWithImagesFlow();
+      console.log('Productos cargados:', result);
       setProducts(result);
       setFilteredProducts(result);
     } catch (error) {
@@ -42,7 +80,6 @@ const ListProducts = () => {
     setPage(0);
   };
 
-  // Paginación
   const pagedProducts = filteredProducts.slice(page * itemsPerPage, (page + 1) * itemsPerPage);
   const hasPrev = page > 0;
   const hasNext = (page + 1) * itemsPerPage < filteredProducts.length;
@@ -61,7 +98,6 @@ const ListProducts = () => {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-              
             />
             <button className="btn btn-secondary" onClick={handleSearch}>
               Buscar
@@ -88,7 +124,7 @@ const ListProducts = () => {
                 <th>Detalles</th>
                 <th>Precio</th>
                 <th>Stock</th>
-                <th>Fecha de Entrada</th>
+                <th>Fecha</th>
                 <th>Acciones</th>
               </tr>
             </thead>
@@ -102,9 +138,9 @@ const ListProducts = () => {
                   <tr key={product.idProduct}>
                     <td>{page * itemsPerPage + idx + 1}</td>
                     <td>
-                      {product.imageUrl ? (
+                      {product.image?.urlPath ? (
                         <img
-                          src={product.imageUrl}
+                          src={product.image.urlPath}
                           alt={product.name}
                           style={{ width: '60px', height: '60px', objectFit: 'cover', borderRadius: '8px' }}
                         />
@@ -114,9 +150,9 @@ const ListProducts = () => {
                     </td>
                     <td>{product.name}</td>
                     <td>{product.details}</td>
-                    <td>₡{product.price.toFixed(2)}</td>
+                    <td>{formatCRC(product.price)}</td>
                     <td>{product.stock}</td>
-                    <td>{product.entryDate ?? 'N/A'}</td>
+                    <td>{formatDate(product.entryDate)}</td>
                     <td>
                       <button
                         className="btn btn-sm btn-outline-secondary me-2"
@@ -127,7 +163,7 @@ const ListProducts = () => {
                       <button
                         className="btn btn-sm btn-outline-danger"
                         onClick={async () => {
-                          await deleteProduct(product.idProduct);
+                          await deleteProductWithImageFlow(product.idProduct);
                           loadProducts();
                         }}
                       >

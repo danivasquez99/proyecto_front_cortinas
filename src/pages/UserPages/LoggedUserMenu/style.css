@@ -1,0 +1,76 @@
+.user-avatar-container {
+  position: relative;
+  margin-left: 16px;
+}
+
+.avatar-circle {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background-color: #dddddd;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  overflow: hidden;
+  border: 1px solid #bbb;
+  transition: box-shadow 0.2s ease;
+}
+
+.avatar-circle:hover {
+  box-shadow: 0 0 6px rgba(0, 0, 0, 0.2);
+}
+
+.avatar-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.avatar-placeholder {
+  font-weight: bold;
+  font-size: 18px;
+  color: #444;
+}
+
+.avatar-dropdown {
+  position: absolute;
+  right: 0;
+  top: 48px;
+  background-color: #fff;
+  box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+  border-radius: 8px;
+  padding: 10px 0;
+  z-index: 1000;
+  min-width: 160px;
+}
+
+.avatar-dropdown button {
+  width: 100%;
+  padding: 10px 16px;
+  border: none;
+  background: none;
+  text-align: left;
+  font-size: 14px;
+  cursor: pointer;
+  color: #333;
+  transition: background-color 0.2s;
+}
+
+.avatar-dropdown button:hover {
+  background-color: #f2f2f2;
+}
+
+.login-button {
+  padding: 8px 16px;
+  background-color: #a10000;
+  border: 2px solid white;
+  color: white;
+  border-radius: 6px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.login-button:hover {
+  background-color: #850000;
+}

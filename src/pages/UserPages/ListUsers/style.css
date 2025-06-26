@@ -1,0 +1,27 @@
+.list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;  
+  margin-bottom: 1rem;
+}
+
+.list-header .button {
+  background-color: var(--bs-primary);
+  color: #000000;
+  border: 1px solid var(--bs-primary);
+  border-radius: 0.25rem;
+  padding: 0.375rem 0.75rem;
+  font-size: 1rem;
+  line-height: 1.5;
+  transition: background-color .15s ease-in-out, border-color .15s ease-in-out;
+}
+
+.list-header .button:hover {
+  background-color: var(--bs-primary-dark, #97a1af);
+  border-color: var(--bs-primary-dark, #7f91ad);
+}
+
+.list-header .button.light,
+.list-header .button.hasIcon {
+  padding: 0; 
+}

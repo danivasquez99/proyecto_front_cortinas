@@ -13,21 +13,6 @@
   padding-bottom: 10px;
 }
 
-.admin-form {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 15px;
-  margin-bottom: 30px;
-}
-
-.admin-form input,
-.admin-form textarea {
-  padding: 10px;
-  font-size: 14px;
-  border: 1px solid #aaa;
-  border-radius: 5px;
-}
-
 .admin-table {
   width: 100%;
   border-collapse: collapse;
@@ -53,6 +38,54 @@
   border-radius: 8px;
 }
 
-.admin-table button {
+/* Los botones dentro de la tabla deben estar alineados horizontalmente */
+.admin-table td button {
   margin-right: 6px;
+  border: 1px solid #7C0000;
+  background-color: white;
+  color: #7C0000;
+  padding: 5px 10px;
+  border-radius: 5px;
+  cursor: pointer;
+  display: inline-block; /* Asegura que los botones estén al lado */
+}
+
+.admin-table td button:hover {
+  background-color: #7C0000;
+  color: white;
+}
+
+/* Estilo de los botones de eliminar */
+.delete {
+  background-color: #f44336;
+}
+
+.delete:hover {
+  background-color: #d32f2f;
+}
+
+/* Estilo para el contorno de los botones "Editar" y "Eliminar" */
+.admin-btn {
+  background-color: #7C0000;
+  color: white;
+  border: none;
+  padding: 8px 12px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.admin-btn:hover {
+  background-color: #5c0000;
+}
+
+.delete {
+  background-color: #f44336;
+}
+
+.delete:hover {
+  background-color: #d32f2f;
+}
+
+.admin-btn, .delete {
+  margin-right: 6px; /* Para que se separen ligeramente */
 }

@@ -1,9 +1,29 @@
-// src/pages/ListOrder.jsx
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import DefaultLayout from '../../components/templates/DefaultLayout';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { getAllOrders, deleteOrder } from '../../services/orderService';
+import { formatCRC } from '../../utils/format';
+
+const formatDate = (input) => {
+  if (!input || typeof input !== 'string') return 'Fecha inválida';
+
+  try {
+    const date = new Date(input);
+    if (isNaN(date.getTime())) {
+      console.warn('Fecha inválida detectada:', input);
+      return 'Fecha inválida';
+    }
+
+    const day = date.getDate().toString().padStart(2, '0');
+    const month = (date.getMonth() + 1).toString().padStart(2, '0');
+    const year = date.getFullYear();
+    return `${day}/${month}/${year}`;
+  } catch (e) {
+    console.error('Error al formatear la fecha:', input, e);
+    return 'Fecha inválida';
+  }
+};
 
 const ListOrder = () => {
   const [orders, setOrders] = useState([]);
@@ -13,10 +33,10 @@ const ListOrder = () => {
   const itemsPerPage = 5;
   const navigate = useNavigate();
 
-  // Carga inicial
   const loadOrders = async () => {
     try {
       const data = await getAllOrders();
+      console.log('Órdenes cargadas: ', data);
       setOrders(data);
       setFilteredOrders(data);
     } catch (error) {
@@ -28,7 +48,6 @@ const ListOrder = () => {
     loadOrders();
   }, []);
 
-  // Función de búsqueda mejorada
   const handleSearch = () => {
     const term = searchTerm.toLowerCase().trim();
     if (!term) {
@@ -40,9 +59,7 @@ const ListOrder = () => {
     const filtered = orders.filter((o, idx) => {
       const rowNum = (idx + 1).toString();
       const status = o.status.toLowerCase();
-      const date = new Date(o.createdAt)
-        .toLocaleDateString('es-CR')
-        .toLowerCase();
+      const date = formatDate(o.createdAt || o.orderDate).toLowerCase();
       const total = o.total.toFixed(2);
 
       return (
@@ -57,7 +74,6 @@ const ListOrder = () => {
     setPage(0);
   };
 
-  // Eliminar orden
   const handleDelete = async (idOrder) => {
     try {
       await deleteOrder(idOrder);
@@ -67,7 +83,6 @@ const ListOrder = () => {
     }
   };
 
-  // Paginación
   const pagedOrders = filteredOrders.slice(
     page * itemsPerPage,
     (page + 1) * itemsPerPage
@@ -89,7 +104,6 @@ const ListOrder = () => {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-              
             />
             <button className="btn btn-secondary" onClick={handleSearch}>
               Buscar
@@ -112,7 +126,7 @@ const ListOrder = () => {
               <tr>
                 <th>#</th>
                 <th>Estado</th>
-                <th>Fecha Creación</th>
+                <th>Fecha</th>
                 <th>Total</th>
                 <th>Acciones</th>
               </tr>
@@ -129,16 +143,12 @@ const ListOrder = () => {
                   <tr key={`${page}-${idx}`}>
                     <td>{page * itemsPerPage + idx + 1}</td>
                     <td>{order.status}</td>
-                    <td>
-                      {new Date(order.createdAt).toLocaleDateString('es-CR')}
-                    </td>
-                    <td>₡{order.total.toFixed(2)}</td>
+                    <td>{formatDate(order.createdAt || order.orderDate)}</td>
+                    <td>{formatCRC(order.total)}</td>
                     <td>
                       <button
                         className="btn btn-sm btn-outline-secondary me-2"
-                        onClick={() =>
-                          navigate(`/orders/edit/${order.idOrder}`)
-                        }
+                        onClick={() => navigate(`/orders/edit/${order.idOrder}`)}
                       >
                         Editar
                       </button>

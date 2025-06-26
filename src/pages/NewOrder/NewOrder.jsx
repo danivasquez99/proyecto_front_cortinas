@@ -5,19 +5,28 @@ import DefaultLayout from "../../components/templates/DefaultLayout";
 import { createOrder } from "../../services/orderService";
 import "bootstrap/dist/css/bootstrap.min.css";
 
+// Hoy
+const today = new Date();
+const todayStr = today.toISOString().split("T")[0];
+
+// 3 años atrás
+const threeYearsAgo = new Date();
+threeYearsAgo.setFullYear(today.getFullYear() - 3);
+const threeYearsAgoStr = threeYearsAgo.toISOString().split("T")[0];
+
 const NewOrder = () => {
   const navigate = useNavigate();
 
   const [form, setForm] = useState({
     status: "PENDIENTE",
-    orderDate: "",
+    orderDate: todayStr,
     estimatedDeliveryDate: "",
     total: "",
   });
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm(prev => ({
+    setForm((prev) => ({
       ...prev,
       [name]: value,
     }));
@@ -26,33 +35,53 @@ const NewOrder = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    // Construir el objeto sin idOrder
+    if (!form.orderDate || !form.estimatedDeliveryDate) {
+      alert("Debe ingresar ambas fechas.");
+      return;
+    }
+
+    const orderDate = new Date(form.orderDate);
+    const estimatedDate = new Date(form.estimatedDeliveryDate);
+
+    if (isNaN(orderDate.getTime()) || isNaN(estimatedDate.getTime())) {
+      alert("Fechas inválidas.");
+      return;
+    }
+
+    const oneYearLater = new Date(orderDate);
+    oneYearLater.setFullYear(orderDate.getFullYear() + 1);
+
+    if (estimatedDate > oneYearLater || estimatedDate < orderDate) {
+      alert("La fecha estimada debe estar entre la fecha de orden y 1 año después.");
+      return;
+    }
+
     const orderPayload = {
       status: form.status,
-      orderDate: form.orderDate,
-      estimatedDeliveryDate: form.estimatedDeliveryDate,
+      orderDate: orderDate.toISOString(),
+      estimatedDeliveryDate: estimatedDate.toISOString(),
       total: parseFloat(form.total),
     };
 
     try {
       await createOrder(orderPayload);
-      // Limpiar form
       setForm({
         status: "PENDIENTE",
-        orderDate: "",
+        orderDate: todayStr,
         estimatedDeliveryDate: "",
         total: "",
       });
       navigate("/order/list");
     } catch (error) {
       console.error("Error creando orden:", error);
+      alert(`Error al crear la orden: ${error.message || "Intente nuevamente"}`);
     }
   };
 
   const handleClear = () => {
     setForm({
       status: "PENDIENTE",
-      orderDate: "",
+      orderDate: todayStr,
       estimatedDeliveryDate: "",
       total: "",
     });
@@ -61,6 +90,14 @@ const NewOrder = () => {
   const handleCancel = () => {
     navigate("/order/list");
   };
+
+  const maxEstimatedDeliveryStr = form.orderDate
+    ? new Date(new Date(form.orderDate).setFullYear(new Date(form.orderDate).getFullYear() + 1))
+      .toISOString()
+      .split("T")[0]
+    : "";
+
+  const minEstimatedDeliveryStr = form.orderDate || "";
 
   return (
     <DefaultLayout>
@@ -73,7 +110,6 @@ const NewOrder = () => {
               </div>
               <div className="card-body">
                 <form onSubmit={handleSubmit}>
-
                   {/* Estado */}
                   <div className="mb-3">
                     <label htmlFor="status" className="form-label">Estado</label>
@@ -103,6 +139,8 @@ const NewOrder = () => {
                       value={form.orderDate}
                       onChange={handleChange}
                       required
+                      min={threeYearsAgoStr}
+                      max={todayStr}
                     />
                   </div>
 
@@ -117,6 +155,9 @@ const NewOrder = () => {
                       value={form.estimatedDeliveryDate}
                       onChange={handleChange}
                       required
+                      min={minEstimatedDeliveryStr}
+                      max={maxEstimatedDeliveryStr}
+                      disabled={!form.orderDate}
                     />
                   </div>
 
@@ -142,7 +183,6 @@ const NewOrder = () => {
                     <button type="button" onClick={handleClear} className="btn btn-warning w-100">Limpiar</button>
                     <button type="button" onClick={handleCancel} className="btn btn-secondary w-100">Cancelar</button>
                   </div>
-
                 </form>
               </div>
             </div>

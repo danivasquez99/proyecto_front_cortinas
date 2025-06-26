@@ -4,9 +4,6 @@ import { loadLuminaScript } from '../utils/lumina';
 import { getAuthCredentials } from './authService';
 import { Promotion, PromotionFormData } from '../types/Promotion';
 
-/*
-    no se que es todo esto
-*/
 function withAuth(url: string): string {
   const { email, password } = getAuthCredentials();
   const qp = `?email=${encodeURIComponent(email)}&password=${encodeURIComponent(password)}`;
@@ -21,9 +18,6 @@ declare global {
 }
 const { email, password } = getAuthCredentials();
 
-/*
-    Fin de lo que no entiendo cómo funciona
-*/
 
 const BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080/api/promotions';
 
@@ -187,10 +181,18 @@ export const createPromotion = async (promotion: Promotion): Promise<void> => {
       contentType: 'application/json',
       data: JSON.stringify(promotion),
       success: async (_d, _s, xhr) => {
-        if (xhr.status === 201) { await showSuccess('Promoción creada'); resolve(); }
-        else { await showError(`Error inesperado: ${xhr.status}`); reject(xhr); }
+        if (xhr.status === 201) { 
+          await showSuccess('Promoción creada'); 
+          resolve(); 
+        }else { 
+          await showError(`Error inesperado: ${xhr.status}`); 
+          reject(xhr); 
+        }
       },
-      error: async (xhr) => { await showError(`Error al crear: ${xhr.status}`); reject(xhr); }
+      error: async (xhr) => { 
+        await showError(`Error al crear: ${xhr.status}`); 
+        reject(xhr); 
+      }
     });
   });
 };
@@ -217,7 +219,7 @@ export const createPromotionWithImage = async (
         processData: false, 
         contentType: false,
         success: async function() {
-          await showSuccess('Promoción creado exitosamente');
+          await showSuccess('Promoción creada exitosamente');
           resolve(true);
         },
         error: async function(jqXHR) {
@@ -257,7 +259,7 @@ export const deletePromotion = async (idPromotion: number): Promise<void> => {
 export const updatePromotion = async (promotion: Promotion): Promise<void> => {
   const confirmed = await confirmLumina(
     'Actualizar promoción',
-    `¿Deseas actualizar la promoción ID ${promotion.idPromotion}?`
+    `¿Deseas actualizar la promoción ${promotion.title}?`
   );
   if (!confirmed) return;
 
@@ -305,7 +307,7 @@ export const updatePromotion = async (promotion: Promotion): Promise<void> => {
 };
 
 export const updatePromotionWithImage = async (
-  promotionData: any, // o PromotionFormData extendido con idPromotion
+  promotionData: any,
   imageFile: File | null
 ): Promise<boolean> => {
   try {

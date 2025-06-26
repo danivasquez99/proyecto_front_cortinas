@@ -6,25 +6,30 @@ import MaintenancePage from './pages/Home/services/MaintenancePage';
 import CarpetingPage from './pages/Home/services/CarpetingPage';
 import InteriorDesignPage from './pages/Home/services/InteriorDesignPage';
 import AdminServicesPage from './pages/Home/services/AdminServicesPage';
-
+import MaterialsAdminPage from './pages/Home/services/MaterialsAdminPage';
 import ProductsPage from './pages/ProductsPage/ProductsPage';
 import ListProduts from './pages/ListProducts/ListProducts';
 import EditProduts from './pages/EditProducts/EditProducts';
 import NewProducts from './pages/NewProducts/NewProducts';
-
+import QuotationActive from './pages/Home/services/QuotationActive';
 import ListOrder from './pages/ListOrder/ListOrder';
 import EditOrder from './pages/EditOrders/EditOrders';
 import NewOrder from './pages/NewOrder/NewOrder';
 
+import ListRaffles from './pages/Raffle/ListRaffle/ListRaffle';
+import FormRaffle from './pages/Raffle/FormRaffle/FormRaffle';
+
+
 import RolesPermissions from './pages/RolesPermissions/RolesPermissions';
 import Login from './pages/Login/Login';
-//import { BrowserRouter as Router, Route, Routes } from 'react-router-dom';
 
-import UserForm from './pages/User/UserForm/UserForm';
-import UserTable from './pages/User/UserTable/UserTable';
+import ListPromotions from './pages/PromotionPages/ListPromotions/ListPromotions';
+import CreatePromotion from './pages/PromotionPages/CreatePromotion/CreatePromotion';
+import EditPromotion from './pages/PromotionPages/EditPromotion/EditPromotion';
 
-import ListRaffles from "./pages/Raffle/ListRaffle/ListRaffle";
-import FormRaffle from "./pages/Raffle/FormRaffle/FormRaffle";
+import ListUsers from './pages/UserPages/ListUsers/ListUsers';
+import CreateUser from './pages/UserPages/CreateUser/CreateUser'
+import EditUser from './pages/UserPages/EditUser/EditUser';
 
 function App() {
   return (
@@ -38,7 +43,9 @@ function App() {
         <Route path="/services/interior-design" element={<InteriorDesignPage />} />
         <Route path="/services/admin" element={<AdminServicesPage />} />
         <Route path="/products" element={<ProductsPage />} />
-
+        <Route path="/adminMaterial" element={<MaterialsAdminPage/>}/>
+        <Route path="/QuotationActive" element={<QuotationActive/>}/>
+        
         {/* Ruta va a CRUD */}
         <Route path="/products/list" element={<ListProduts />} />
         <Route path="/products/edit/:id" element={<EditProduts />} />
@@ -50,13 +57,18 @@ function App() {
 
         <Route path="/rolesPermissions" element={<RolesPermissions />} />
         <Route path="/login" element={<Login />} />
-        <Route path="/add-user" element={<UserForm />} />
-        <Route path="/list-users" element={<UserTable />} />
-        <Route path="/update-user/:id" element={<UserForm />} />
+        <Route path="/users/create" element={<CreateUser />} />
+        <Route path="/users/list" element={<ListUsers />} />
+        <Route path="/users/edit/:idUser" element={<EditUser />} />
 
         <Route path="/raffles/list" element={<ListRaffles />} />
         <Route path="/raffles/new" element={<FormRaffle />} />
         <Route path="/raffles/edit/:id" element={<FormRaffle />} />
+
+        {/*CRUD Promociones*/}
+        <Route path="/promotions/list" element={<ListPromotions />} />
+        <Route path="/promotions/edit/:idPromotion" element={<EditPromotion />} />
+        <Route path="/promotions/create" element={<CreatePromotion />} />
         
       </Routes>
     </BrowserRouter>
