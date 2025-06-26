@@ -21,6 +21,7 @@ const initialForm = {
 const FormRaffle = () => {
   const [form, setForm] = useState(initialForm);
   const [loading, setLoading] = useState(false);
+  const [imageFile, setImageFile] = useState(null);
   const navigate = useNavigate();
   const { id } = useParams();
 
@@ -43,17 +44,40 @@ const FormRaffle = () => {
     e.preventDefault();
 
     // Asignar valores por defecto si están vacíos
-  const formToSend = {
-    ...form,
-    imageurl: form.imageurl.trim() === "" ? "Sin foto" : form.imageurl,
-    description: form.description.trim() === "" ? "Sin descripción" : form.description,
-    conditions: form.conditions.trim() === "" ? "Sin condiciones" : form.conditions,
-  };
+    const formToSend = {
+      ...form,
+      imageurl: form.imageurl && form.imageurl.trim() === "" ? "Sin foto" : form.imageurl,
+      description: form.description && form.description.trim() === "" ? "Sin descripción" : form.description,
+      conditions: form.conditions && form.conditions.trim() === "" ? "Sin condiciones" : form.conditions,
+    };
 
-    if (id) {
-      await updateRaffle(id, formToSend);
+    if (imageFile) {
+      // Usar FormData para enviar la imagen y los datos
+      const formData = new FormData();
+      formData.append("title", formToSend.title);
+      formData.append("description", formToSend.description);
+      formData.append("conditions", formToSend.conditions);
+      formData.append("raffledate", formToSend.raffledate);
+      formData.append("status", formToSend.status);
+      formData.append("image", imageFile);
+      if (id) formData.append("id", id);
+
+      const url = id
+        ? "/api/raffle/update/with-image"
+        : "/api/raffle/create/with-image";
+      const method = id ? "PUT" : "POST";
+
+      await fetch(url, {
+        method,
+        body: formData,
+      });
     } else {
-      await createRaffle(formToSend);
+      // Si no hay imagen, usar los servicios existentes
+      if (id) {
+        await updateRaffle(id, formToSend);
+      } else {
+        await createRaffle(formToSend);
+      }
     }
     navigate("/raffles/list");
   };
@@ -105,29 +129,37 @@ const FormRaffle = () => {
             name="raffledate"
             placeholder="Fecha del sorteo"
             value={form.raffledate}
-            min={new Date().toISOString().split('T')[0]} // Solo permite hoy o fechas futuras
+            min={new Date().toISOString().split('T')[0]}
             onChange={handleChange}
             className="form-control mb-2"
             required
           />
           <select
-           name="status"
-           value={form.status}
-           onChange={handleChange}
-           className="form-control mb-2"
-           required
-          >
-          <option value="">Seleccione estado</option>
-          <option value="Abierto">Abierto</option>
-          <option value="Cerrado">Cerrado</option>
-          <option value="Terminado">Terminado</option>
-          </select>
-          <input
-            type="text"
-            name="imageurl"
-            placeholder="URL de imagen"
-            value={form.imageurl}
+            name="status"
+            value={form.status}
             onChange={handleChange}
+            className="form-control mb-2"
+            required
+          >
+            <option value="">Seleccione estado</option>
+            <option value="Abierto">Abierto</option>
+            <option value="Cerrado">Cerrado</option>
+            <option value="Terminado">Terminado</option>
+          </select>
+          {/* Vista previa de la imagen actual si existe */}
+          {form.imageurl && form.imageurl !== "Sin foto" && (
+            <div className="mb-2">
+              <img
+                src={form.imageurl}
+                alt="Imagen actual"
+                style={{ maxWidth: 200, display: "block", marginBottom: 8 }}
+              />
+            </div>
+          )}
+          <input
+            type="file"
+            accept="image/*"
+            onChange={e => setImageFile(e.target.files[0])}
             className="form-control mb-2"
           />
           <button className="btn btn-primary" type="submit">

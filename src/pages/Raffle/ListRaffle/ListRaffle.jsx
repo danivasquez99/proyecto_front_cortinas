@@ -68,13 +68,17 @@ const ListRaffles = () => {
                   <tr key={r.id}>
                     <td>{idx + 1}</td>
                     <td>{r.title}</td>
-                    <td>{r.description}</td>
-                    <td>{r.conditions}</td>
+                    <td>{r.description || "Sin descripción"}</td>
+                    <td>{r.conditions || "Sin condiciones"}</td>
                     <td>{r.raffledate}</td>
                     <td>{r.status}</td>
                     <td>
-                      {r.imageurl ? (
-                        <img src={r.imageurl} alt={r.title} width={60} />
+                      {r.imageurl && r.imageurl !== "Sin foto" ? (
+                        <img
+                          src={r.imageurl}
+                          alt={r.title}
+                          style={{ maxWidth: 60, maxHeight: 60, objectFit: "cover" }}
+                        />
                       ) : (
                         "Sin imagen"
                       )}
