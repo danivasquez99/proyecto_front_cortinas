@@ -3,10 +3,13 @@ import { useNavigate } from 'react-router-dom';
 import DefaultLayout from '../../../components/templates/DefaultLayout';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { createPromotion, createPromotionWithImage } from '../../../services/PromotionService';
+import Swal from 'sweetalert2';
 
 const CreatePromotion = () => {
   const navigate = useNavigate();
   const today = getTodayLocalDateString();
+  const [imageFile, setImageFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState("");
 
   const [form, setForm] = useState({
     title: "",
@@ -15,16 +18,9 @@ const CreatePromotion = () => {
     endDate: today
   });
 
-  const [imageFile, setImageFile] = useState(null);
-  const [previewUrl, setPreviewUrl] = useState("");
-
   function getTodayLocalDateString() {
     const today = new Date();
-    const yyyy = today.getFullYear();
-    const mm = String(today.getMonth() + 1).padStart(2, '0'); // Mes 0-11 +1
-    const dd = String(today.getDate()).padStart(2, '0');
-
-    return `${yyyy}-${mm}-${dd}`;
+    return today.toISOString().split("T")[0];
   }
 
   const handleStartDateChange = (e) => {
@@ -77,6 +73,16 @@ const CreatePromotion = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (form.discount < 0) {
+      await Swal.fire("Error", "El descuento no puede ser un número negativo.", "error");
+      return;
+    }
+
+    if (new Date(form.startDate) > new Date(form.endDate)) {
+      await Swal.fire("Error", "La fecha de inicio no puede ser mayor que la fecha de finalización.", "error");
+      return;
+    }
+
     const promotionData = {
       ...form,
       title: form.title,
@@ -93,7 +99,6 @@ const CreatePromotion = () => {
         await createPromotion(promotionData);
       }
 
-      // handleClear();
       setForm({ title: "", discount: "", startDate: "", endDate: "" });
       setImageFile(null);
       setPreviewUrl("");
@@ -163,7 +168,7 @@ const CreatePromotion = () => {
                       id="endDate"
                       name="endDate"
                       value={form.endDate}
-                      min={form.startDate || today}
+                      min={form.startDate}
                       onChange={handleChange}
                     />
                   </div>

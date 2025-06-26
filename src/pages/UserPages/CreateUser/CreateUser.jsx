@@ -7,6 +7,8 @@ import Swal from 'sweetalert2';
 
 const CreateUser = () => {
   const navigate = useNavigate();
+  const [imageFile, setImageFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState("");
 
   const [form, setForm] = useState({
     name: '',
@@ -15,10 +17,6 @@ const CreateUser = () => {
     password: '',
     confirmPassword: ''
   });
-
-  const [imageFile, setImageFile] = useState(null);
-  const [previewUrl, setPreviewUrl] = useState("");
-
 
   const handleChange = (e) => {
     const { name, value } = e.target;

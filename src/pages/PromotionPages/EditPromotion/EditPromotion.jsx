@@ -1,13 +1,15 @@
-import React, { useEffect, useState } from 'react';
+import { React, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import DefaultLayout from '../../../components/templates/DefaultLayout';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { getPromotionById, updatePromotion, updatePromotionWithImage } from '../../../services/PromotionService';
+import Swal from 'sweetalert2';
 
 const EditPromotion = () => {
   const navigate = useNavigate();
   const { idPromotion } = useParams();
   const today = getTodayLocalDateString();
+  const [originalStartDate, setOriginalStartDate] = useState(today);
 
   const [form, setForm] = useState({
     title: "",
@@ -21,26 +23,19 @@ const EditPromotion = () => {
 
   function getTodayLocalDateString() {
     const today = new Date();
-    const yyyy = today.getFullYear();
-    const mm = String(today.getMonth() + 1).padStart(2, '0'); // Mes 0-11 +1
-    const dd = String(today.getDate()).padStart(2, '0');
-
-    return `${yyyy}-${mm}-${dd}`;
+    return today.toISOString().split("T")[0];
   }
 
   const handleStartDateChange = (e) => {
-    const newStart = e.target.value;
+    const newStartDate = e.target.value;
 
-    setForm(prev => {
-      const newEnd = prev.endDate < newStart ? newStart : prev.endDate;
-
-      return {
-        ...prev,
-        startDate: newStart,
-        endDate: newEnd,
-      };
-    });
+    setForm((prev) => ({
+      ...prev,
+      startDate: newStartDate,
+      endDate: prev.endDate < newStartDate ? newStartDate : prev.endDate,
+    }));
   };
+
 
   useEffect(() => {
     console.log("ID recibido:", idPromotion);
@@ -56,6 +51,7 @@ const EditPromotion = () => {
             endDate: data.endDate || "",
           });
           setPreviewUrl((data.imageUrl || "") + `?v=${Date.now()}`);
+          setOriginalStartDate(data.startDate);
         }
       } catch (error) {
         console.error("Error cargando la promoción:", error);
@@ -85,6 +81,16 @@ const EditPromotion = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (form.discount < 0) {
+      await Swal.fire("Error", "El descuento no puede ser un número negativo.", "error");
+      return;
+    }
+
+    if (new Date(form.startDate) > new Date(form.endDate)) {
+      await Swal.fire("Error", "La fecha de inicio no puede ser mayor que la fecha de finalización.", "error");
+      return;
+    }
 
     const promotionData = {
       idPromotion: Number(idPromotion),
@@ -157,7 +163,7 @@ const EditPromotion = () => {
                       id="startDate"
                       name="startDate"
                       value={form.startDate}
-                      min={today}
+                      min={originalStartDate}
                       onChange={handleStartDateChange}
                     />
                   </div>
