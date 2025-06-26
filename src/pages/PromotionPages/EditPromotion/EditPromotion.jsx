@@ -1,27 +1,48 @@
-import React, { useEffect, useState } from 'react';
+import { React, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import DefaultLayout from '../../../components/templates/DefaultLayout';
 import 'bootstrap/dist/css/bootstrap.min.css';
-import { getPromotionById, updatePromotionWithImage } from '../../../services/PromotionService';
+import { getPromotionById, updatePromotion, updatePromotionWithImage } from '../../../services/PromotionService';
+import Swal from 'sweetalert2';
 
 const EditPromotion = () => {
   const navigate = useNavigate();
   const { idPromotion } = useParams();
+  const today = getTodayLocalDateString();
+  const [originalStartDate, setOriginalStartDate] = useState(today);
 
   const [form, setForm] = useState({
     title: "",
     discount: "",
-    startDate: "",
-    endDate: "",
+    startDate: today,
+    endDate: today
   });
 
   const [imageFile, setImageFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState("");
 
+  function getTodayLocalDateString() {
+    const today = new Date();
+    return today.toISOString().split("T")[0];
+  }
+
+  const handleStartDateChange = (e) => {
+    const newStartDate = e.target.value;
+
+    setForm((prev) => ({
+      ...prev,
+      startDate: newStartDate,
+      endDate: prev.endDate < newStartDate ? newStartDate : prev.endDate,
+    }));
+  };
+
+
   useEffect(() => {
+    console.log("ID recibido:", idPromotion);
     const loadPromotion = async () => {
       try {
         const data = await getPromotionById(Number(idPromotion));
+        console.log(data);
         if (data) {
           setForm({
             title: data.title || "",
@@ -30,6 +51,7 @@ const EditPromotion = () => {
             endDate: data.endDate || "",
           });
           setPreviewUrl((data.imageUrl || "") + `?v=${Date.now()}`);
+          setOriginalStartDate(data.startDate);
         }
       } catch (error) {
         console.error("Error cargando la promoción:", error);
@@ -60,6 +82,16 @@ const EditPromotion = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
+    if (form.discount < 0) {
+      await Swal.fire("Error", "El descuento no puede ser un número negativo.", "error");
+      return;
+    }
+
+    if (new Date(form.startDate) > new Date(form.endDate)) {
+      await Swal.fire("Error", "La fecha de inicio no puede ser mayor que la fecha de finalización.", "error");
+      return;
+    }
+
     const promotionData = {
       idPromotion: Number(idPromotion),
       ...form,
@@ -67,7 +99,13 @@ const EditPromotion = () => {
     };
 
     try {
-      await updatePromotionWithImage(promotionData, imageFile);
+      if (imageFile) {
+        const success = await updatePromotionWithImage(promotionData, imageFile);
+        if (!success) return;
+      } else {
+        await updatePromotion(promotionData);
+      }
+
       navigate("/promotions/list");
     } catch (error) {
       console.error("Error actualizando la promoción:", error);
@@ -125,7 +163,8 @@ const EditPromotion = () => {
                       id="startDate"
                       name="startDate"
                       value={form.startDate}
-                      onChange={handleChange}
+                      min={originalStartDate}
+                      onChange={handleStartDateChange}
                     />
                   </div>
 
@@ -137,6 +176,7 @@ const EditPromotion = () => {
                       id="endDate"
                       name="endDate"
                       value={form.endDate}
+                      min={form.startDate || today}
                       onChange={handleChange}
                     />
                   </div>

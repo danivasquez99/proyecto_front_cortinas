@@ -3,19 +3,39 @@ import { useNavigate } from 'react-router-dom';
 import DefaultLayout from '../../../components/templates/DefaultLayout';
 import 'bootstrap/dist/css/bootstrap.min.css';
 import { createPromotion, createPromotionWithImage } from '../../../services/PromotionService';
+import Swal from 'sweetalert2';
 
 const CreatePromotion = () => {
   const navigate = useNavigate();
+  const today = getTodayLocalDateString();
+  const [imageFile, setImageFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState("");
 
   const [form, setForm] = useState({
     title: "",
     discount: "",
-    startDate: "",
-    endDate: "",
+    startDate: today,
+    endDate: today
   });
 
-  const [imageFile, setImageFile] = useState(null);
-  const [previewUrl, setPreviewUrl] = useState("");
+  function getTodayLocalDateString() {
+    const today = new Date();
+    return today.toISOString().split("T")[0];
+  }
+
+  const handleStartDateChange = (e) => {
+    const newStart = e.target.value;
+
+    setForm(prev => {
+      const newEnd = prev.endDate < newStart ? newStart : prev.endDate;
+
+      return {
+        ...prev,
+        startDate: newStart,
+        endDate: newEnd,
+      };
+    });
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -35,8 +55,33 @@ const CreatePromotion = () => {
     }
   };
 
+  const handleClear = () => {
+    setForm({
+      title: "",
+      discount: "",
+      startDate: "",
+      endDate: ""
+    });
+    setImageFile(null);
+    setPreviewUrl("");
+  };
+
+  const handleCancel = () => {
+    navigate("/promotions/list");
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (form.discount < 0) {
+      await Swal.fire("Error", "El descuento no puede ser un número negativo.", "error");
+      return;
+    }
+
+    if (new Date(form.startDate) > new Date(form.endDate)) {
+      await Swal.fire("Error", "La fecha de inicio no puede ser mayor que la fecha de finalización.", "error");
+      return;
+    }
 
     const promotionData = {
       ...form,
@@ -63,16 +108,6 @@ const CreatePromotion = () => {
     }
   };
 
-  const handleClear = () => {
-    setForm({ title: "", discount: "", startDate: "", endDate: "" });
-    setImageFile(null);
-    setPreviewUrl("");
-  };
-
-  const handleCancel = () => {
-    navigate("/promotions/list");
-  };
-
   return (
     <DefaultLayout>
       <div className="container mt-5">
@@ -80,7 +115,7 @@ const CreatePromotion = () => {
           <div className="col-10 col-md-6">
             <div className="card shadow-sm mx-auto">
               <div className="card-header bg-primary text-white">
-                <h2 className="mb-0">Registrar Nueva Promoción</h2>
+                <h2 className="mb-0">Registrar nueva promoción</h2>
               </div>
               <div className="card-body">
                 <form onSubmit={handleSubmit}>
@@ -120,7 +155,8 @@ const CreatePromotion = () => {
                       id="startDate"
                       name="startDate"
                       value={form.startDate}
-                      onChange={handleChange}
+                      min={today}
+                      onChange={handleStartDateChange}
                     />
                   </div>
 
@@ -132,6 +168,7 @@ const CreatePromotion = () => {
                       id="endDate"
                       name="endDate"
                       value={form.endDate}
+                      min={form.startDate}
                       onChange={handleChange}
                     />
                   </div>

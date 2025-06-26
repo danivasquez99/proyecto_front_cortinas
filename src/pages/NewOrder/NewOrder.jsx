@@ -1,3 +1,4 @@
+// src/pages/NewOrder.jsx
 import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import DefaultLayout from "../../components/templates/DefaultLayout";
@@ -25,7 +26,7 @@ const NewOrder = () => {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm(prev => ({
+    setForm((prev) => ({
       ...prev,
       [name]: value,
     }));
@@ -34,43 +35,27 @@ const NewOrder = () => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    if (!form.orderDate) {
-      alert("Debe ingresar la fecha de orden");
-      return;
-    }
-    if (!form.estimatedDeliveryDate) {
-      alert("Debe ingresar la fecha estimada de entrega");
+    if (!form.orderDate || !form.estimatedDeliveryDate) {
+      alert("Debe ingresar ambas fechas.");
       return;
     }
 
     const orderDate = new Date(form.orderDate);
     const estimatedDate = new Date(form.estimatedDeliveryDate);
 
-    if (isNaN(orderDate.getTime())) {
-      alert("Fecha de orden inválida");
-      return;
-    }
-    if (isNaN(estimatedDate.getTime())) {
-      alert("Fecha estimada inválida");
+    if (isNaN(orderDate.getTime()) || isNaN(estimatedDate.getTime())) {
+      alert("Fechas inválidas.");
       return;
     }
 
-    // Validación: la fecha estimada no debe ser más de 1 año después de la fecha de orden
     const oneYearLater = new Date(orderDate);
     oneYearLater.setFullYear(orderDate.getFullYear() + 1);
 
-    if (estimatedDate > oneYearLater) {
-      alert("La fecha estimada de entrega no puede ser mayor a 1 año desde la fecha de orden.");
+    if (estimatedDate > oneYearLater || estimatedDate < orderDate) {
+      alert("La fecha estimada debe estar entre la fecha de orden y 1 año después.");
       return;
     }
 
-    // Validación: no puede ser anterior
-    if (estimatedDate < orderDate) {
-      alert("La fecha estimada de entrega no puede ser anterior a la fecha de orden.");
-      return;
-    }
-
-    // Convertir fechas a ISO
     const orderPayload = {
       status: form.status,
       orderDate: orderDate.toISOString(),
@@ -89,7 +74,7 @@ const NewOrder = () => {
       navigate("/order/list");
     } catch (error) {
       console.error("Error creando orden:", error);
-      alert(`Error al crear la orden: ${error.message || 'Por favor intente nuevamente'}`);
+      alert(`Error al crear la orden: ${error.message || "Intente nuevamente"}`);
     }
   };
 
@@ -106,15 +91,13 @@ const NewOrder = () => {
     navigate("/order/list");
   };
 
-  // Fechas límite para fecha estimada
-  const maxEstimatedDelivery = form.orderDate
+  const maxEstimatedDeliveryStr = form.orderDate
     ? new Date(new Date(form.orderDate).setFullYear(new Date(form.orderDate).getFullYear() + 1))
-    : null;
-  const maxEstimatedDeliveryStr = maxEstimatedDelivery
-    ? maxEstimatedDelivery.toISOString().split("T")[0]
+      .toISOString()
+      .split("T")[0]
     : "";
 
-  const minEstimatedDeliveryStr = form.orderDate ? form.orderDate : "";
+  const minEstimatedDeliveryStr = form.orderDate || "";
 
   return (
     <DefaultLayout>
