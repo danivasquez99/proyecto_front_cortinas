@@ -1,9 +1,20 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
 import "./style.css";
 import LoggedUserMenu from "../../../pages/UserPages/LoggedUserMenu/LoggedUserMenu";
+import { getUser } from "../../../services/AuthenticationService";
 
 const NavbarServicios = () => {
+  const location = useLocation();
+  const [user, setUser] = useState(getUser());
+
+  useEffect(() => {
+    // Actualizar datos del usuario al cambiar ruta
+    setUser(getUser());
+  }, [location.pathname]);
+
+  const isAdmin = user?.role === "admin"; // Asegúrate que el backend devuelve 'admin'
+
   return (
     <nav className="navbar-servicios">
       <div className="navbar-logo">
@@ -17,36 +28,34 @@ const NavbarServicios = () => {
       <div className="navbar-links">
 
         <Link to="/">Inicio</Link>
-
         <Link to="/info">Sobre Nosotros</Link>
         <Link to="/services">Servicios</Link>
 
-        {/*  
-          <Link to="/users/list">Usuarios</Link>
-        */}
-
-        {/* Menú Productos con dropdown */}
+        {/* Menú Productos con dropdown, pero solo subitems para admin */}
         <div className="nav-item-dropdown">
           <Link to="/products" className="nav-link-dropdown">
             Productos ▼
           </Link>
-          <div className="dropdown-menu">
-            <Link to="/products/list" className="dropdown-item">Listado Productos</Link>
-            <Link to="/products/new" className="dropdown-item">Nuevo Producto</Link>
-            {/* Editar no puesto por id */}
-          </div>
+          {isAdmin && (
+            <div className="dropdown-menu">
+              <Link to="/products/list" className="dropdown-item">Listado Productos</Link>
+              <Link to="/products/new" className="dropdown-item">Nuevo Producto</Link>
+            </div>
+          )}
         </div>
 
-        {/* Menú Órdenes con dropdown */}
-        <div className="nav-item-dropdown">
-          <Link to="/order/list" className="nav-link-dropdown">
-            Órdenes ▼
-          </Link>
-          <div className="dropdown-menu">
-            <Link to="/order/list" className="dropdown-item">Listado Órdenes</Link>
-            <Link to="/orders/new" className="dropdown-item">Nueva Orden</Link>
+        {/* Menú Órdenes solo visible para admin */}
+        {isAdmin && (
+          <div className="nav-item-dropdown">
+            <Link to="/order/list" className="nav-link-dropdown">
+              Órdenes ▼
+            </Link>
+            <div className="dropdown-menu">
+              <Link to="/order/list" className="dropdown-item">Listado Órdenes</Link>
+              <Link to="/orders/new" className="dropdown-item">Nueva Orden</Link>
+            </div>
           </div>
-        </div>
+        )}
 
         <Link to="/promotions/list">Promociones</Link>
         <Link to="/rolesPermissions">Roles y Permisos</Link>
