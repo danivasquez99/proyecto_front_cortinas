@@ -1,13 +1,11 @@
-// src/services/productService.ts
-import $ from 'jquery';
+import { Product } from '../types/Product';
 import { loadLuminaScript } from '../utils/lumina';
-import { Product, ProductFormData } from '../types/Product';
-
-// Declare msg as a global variable provided by Lumina
-declare function msg(options: any): void;
 
 const BASE_URL = process.env.REACT_APP_API_URL || 'http://localhost:8080/api/products';
 
+declare function msg(options: any): void;
+
+// Utilidad para mostrar errores con Lumina
 const showError = async (text: string) => {
   await loadLuminaScript();
   msg({
@@ -15,21 +13,23 @@ const showError = async (text: string) => {
     title: 'Error',
     text,
     duration: 3000,
-    position: 'top-right'
+    position: 'center'
   });
 };
 
+// Utilidad para mostrar éxito
 const showSuccess = async (text: string) => {
   await loadLuminaScript();
   msg({
     theme: 'success',
     title: 'Éxito',
     text,
-    duration: 300,
+    duration: 3000,
     position: 'center'
   });
 };
 
+// Confirmación tipo modal
 const confirmAction = async (title: string, text: string): Promise<boolean> => {
   await loadLuminaScript();
   return new Promise((resolve) => {
@@ -54,218 +54,146 @@ const confirmAction = async (title: string, text: string): Promise<boolean> => {
   });
 };
 
-export const getAllProducts = async (): Promise<Product[]> => {
-  return new Promise((resolve, reject) => {
-    $.ajax({
-      url: BASE_URL,
-      method: 'GET',
-      success: async (data) => {
-        resolve(data);
-      },
-      error: async (xhr) => {
-        await showError(`Error al obtener productos: ${xhr.status}`);
-        reject(new Error(`Error fetching products: ${xhr.status}`));
-      }
-    });
-  });
+// Formato de fecha para mostrar al usuario
+const formatDate = (dateString: string): string => {
+  const date = new Date(dateString);
+  const dd = String(date.getDate()).padStart(2, '0');
+  const mm = String(date.getMonth() + 1).padStart(2, '0'); // enero = 0
+  const yyyy = date.getFullYear();
+  return `${dd},${mm},${yyyy}`;
 };
 
-export const getProductById = async (id: number): Promise<Product | null> => {
-  return new Promise((resolve, reject) => {
-    $.ajax({
-      url: `${BASE_URL}/${id}`,
-      method: 'GET',
-      success: async (data) => {
-        await showSuccess(`Producto "${data.name}" obtenido`);
-        resolve(data);
-      },
-      error: async (xhr) => {
-        if (xhr.status === 404) {
-          await showError(`Producto no encontrado`);
-          resolve(null);
-        } else {
-          await showError(`Error al obtener producto: ${xhr.status}`);
-          reject(xhr);
-        }
-      }
-
-    });
-  });
+// Procesar producto para mostrar (formatea fechas)
+const parseProduct = (product: Product): Product => {
+  return {
+    ...product,
+    entryDate: formatDate(product.entryDate),
+    createdAt: formatDate(product.createdAt)
+  };
 };
 
-/** Crear */
-export const createProduct = async (product: Product): Promise<void> => {
-  if (!(await confirmAction('¿Crear producto?', `¿Deseas crear "${product.name}"?`))) return;
-  return new Promise((resolve, reject) => {
-    $.ajax({
-      url: BASE_URL,
+// GET: Obtener todos los productos
+export const fetchAllProducts = async (): Promise<Product[]> => {
+  try {
+    const res = await fetch(BASE_URL);
+    if (!res.ok) throw await res.json();
+    const data: Product[] = await res.json();
+    return data.map(parseProduct);
+  } catch (err: any) {
+    await showError(err.message || 'Error al obtener productos');
+    throw err;
+  }
+};
+
+// GET: Obtener producto por ID
+export const fetchProductById = async (id: number): Promise<Product> => {
+  try {
+    const res = await fetch(`${BASE_URL}/${id}`);
+    if (!res.ok) throw await res.json();
+    const data: Product = await res.json();
+    return parseProduct(data);
+  } catch (err: any) {
+    await showError(err.message || 'Error al obtener producto');
+    throw err;
+  }
+};
+
+// Utilidad para corregir fecha "dd-MM-yyyy" → "yyyy-MM-dd"
+const fixDateFormat = (input: string): string => {
+  // Reemplaza comas por guiones para normalizar el separador
+  const clean = input.replace(/,/g, '-'); // ejemplo: "25,06,2025" → "25-06-2025"
+  const parts = clean.split('-');
+
+  if (parts.length === 3) {
+    // Detecta si ya está en formato ISO (yyyy-MM-dd)
+    if (parseInt(parts[0]) > 1900) {
+      return clean;
+    }
+    // Si viene como dd-MM-yyyy, convertirlo
+    const [dd, mm, yyyy] = parts;
+    return `${yyyy}-${mm}-${dd}`;
+  }
+
+  return input; // No se modifica si no tiene el formato esperado
+};
+
+
+// POST: Crear producto
+export const createProduct = async (product: Omit<Product, 'idProduct'>): Promise<void> => {
+  try {
+    // 🔧 Corregir formato de fecha antes de enviarla
+    const fixedProduct = {
+      ...product,
+      entryDate: fixDateFormat(product.entryDate),
+    };
+
+    const res = await fetch(BASE_URL, {
       method: 'POST',
-      contentType: 'application/json',
-      data: JSON.stringify(product),
-      success: async (_d, _s, xhr) => {
-        if (xhr.status === 201) { await showSuccess('Producto creado'); resolve(); }
-        else { await showError(`Error inesperado: ${xhr.status}`); reject(xhr); }
-      },
-      error: async (xhr) => { await showError(`Error al crear: ${xhr.status}`); reject(xhr); }
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(fixedProduct),
     });
-  });
+
+    if (!res.ok) throw await res.json();
+    await showSuccess('Producto creado correctamente');
+  } catch (err: any) {
+    await showError(err.message || 'Error al crear producto');
+    throw err;
+  }
 };
+
+// PUT: Actualizar producto
 export const updateProduct = async (
   id: number,
-  data: {
-    name: string,
-    description: string,
-    price: number,
-    stock?: number,
-    imageUrl?: string,
-  }
+  product: Omit<Product, 'idProduct'>
 ): Promise<void> => {
-  if (!(await confirmAction('¿Actualizar producto?', `¿Actualizar "${data.name}"?`))) return;
+  try {
+    const fixedProduct = {
+      ...product,
+      entryDate: fixDateFormat(product.entryDate),
+      createdAt: fixDateFormat(product.createdAt),
+    };
 
-  const updatedProduct = {
-    id,
-    name: data.name,
-    description: data.description,
-    price: data.price,
-    stock: data.stock ?? 0,
-    imageUrl: data.imageUrl?.trim() || 'https://static.vecteezy.com/system/resources/previews/022/059/000/non_2x/no-image-available-icon-vector.jpg'
-  };
+    console.log('[DEBUG] ID del producto:', id);
+    console.log('[DEBUG] Producto original:', product);
+    console.log('[DEBUG] Producto corregido (fixedProduct):', fixedProduct);
+    console.log('[DEBUG] JSON enviado al backend:', JSON.stringify(fixedProduct));
 
-  return new Promise((resolve, reject) => {
-    $.ajax({
-      url: `${BASE_URL}/${id}`,
+    const res = await fetch(`${BASE_URL}/${id}`, {
       method: 'PUT',
-      contentType: 'application/json',
-      data: JSON.stringify(updatedProduct),
-      success: async (_d, _s, xhr) => {
-        if (xhr.status === 200) {
-          await showSuccess('Producto actualizado');
-          resolve();
-        } else {
-          await showError(`Error inesperado: ${xhr.status}`);
-          reject(xhr);
-        }
-      },
-      error: async (xhr) => {
-        await showError(`Error al actualizar: ${xhr.status}`);
-        reject(xhr);
-      }
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(fixedProduct),
     });
-  });
+
+    console.log('[DEBUG] Respuesta HTTP:', res.status);
+
+    if (!res.ok) {
+      const error = await res.json();
+      console.error('[ERROR] Backend respondió error:', error);
+      throw error;
+    }
+
+    await showSuccess('Producto actualizado correctamente');
+  } catch (err: any) {
+    console.error('[ERROR] Error en updateProduct:', err);
+    await showError(err.message || 'Error al actualizar producto');
+    throw err;
+  }
 };
 
 
-/** Eliminar */
+// DELETE: Eliminar producto
 export const deleteProduct = async (id: number): Promise<void> => {
-  // Primero obtener el producto por ID
-  const product = await getProductById(id);
-  if (!product) return; // ya se muestra mensaje en getProductById
+  const confirmed = await confirmAction('¿Eliminar producto?', 'Esta acción no se puede deshacer.');
+  if (!confirmed) return;
 
-  if (!(await confirmAction('¿Eliminar producto?', `¿Eliminar "${product.name}"?`))) return;
-
-  return new Promise((resolve, reject) => {
-    $.ajax({
-      url: `${BASE_URL}/${id}`,
+  try {
+    const res = await fetch(`${BASE_URL}/${id}`, {
       method: 'DELETE',
-      success: async (_d, _s, xhr) => {
-        if (xhr.status === 204) { await showSuccess('Producto eliminado'); resolve(); }
-        else { await showError(`Error inesperado: ${xhr.status}`); reject(xhr); }
-      },
-      error: async (xhr) => { await showError(`Error al eliminar: ${xhr.status}`); reject(xhr); }
     });
-  });
-};
-
-function formatDateToBackend(isoDate: string | number | Date) {
-  var date = new Date(isoDate);
-  var day = String(date.getDate()).padStart(2, '0');
-  var month = String(date.getMonth() + 1).padStart(2, '0');
-  var year = date.getFullYear();
-  return day + '-' + month + '-' + year;
-}
-
-
-// Crear producto con imagen
-export const createProductWithImage = async (
-  productData: ProductFormData,
-  imageFile: File
-): Promise<boolean> => {
-  try {
-    const formData = new FormData();
-    formData.append('name', productData.name);
-    formData.append('description', productData.description);
-    formData.append('price', productData.price.toString());
-    if (productData.stock !== undefined) {
-      formData.append('stock', productData.stock.toString());
-    }
-    formData.append('entryDate', formatDateToBackend(productData.entryDate));
-    formData.append('image', imageFile);
-
-    return new Promise((resolve) => {
-      $.ajax({
-        url: `${BASE_URL}/with-image`,
-        type: 'POST',
-        data: formData,
-        processData: false,
-        contentType: false,
-        success: async () => {
-          await showSuccess('Producto creado exitosamente');
-          resolve(true);
-        },
-        error: async (jqXHR) => {
-          console.error('Error al crear producto con imagen:', jqXHR.responseText);
-          await showError(`Error al crear producto: ${jqXHR.status} ${jqXHR.statusText}`);
-          resolve(false);
-        }
-      });
-    });
-  } catch (error) {
-    console.error('Error al crear producto con imagen:', error);
-    await showError('Error en la conexión. Intente nuevamente.');
-    return false;
+    if (!res.ok) throw await res.json();
+    await showSuccess('Producto eliminado correctamente');
+  } catch (err: any) {
+    await showError(err.message || 'Error al eliminar producto');
+    throw err;
   }
 };
-
-
-// Actualizar producto con imagen
-export async function updateProductWithImage(
-  id: number,
-  data: {
-    name: string,
-    description: string,
-    price: number,
-    stock?: number,
-    entryDate: string; // Añadir entryDate aquí
-  },
-  image: File
-): Promise<void> {
-  const url = `${BASE_URL}/with-image-update`;
-
-  const formData = new FormData();
-  formData.append('id', id.toString());
-  formData.append('name', data.name);
-  formData.append('description', data.description);
-  formData.append('price', data.price.toString());
-  formData.append('stock', (data.stock ?? 0).toString());
-  formData.append('entryDate', formatDateToBackend(data.entryDate)); // Formatear fecha
-  formData.append('image', image);
-  try {
-    const response = await fetch(url, {
-      method: 'POST',
-      body: formData,
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      await showError(`Error al actualizar producto: ${errorText || response.statusText}`);
-      throw new Error(errorText || 'Error al actualizar producto');
-    }
-
-    await showSuccess('Producto actualizado con éxito');
-  } catch (error) {
-    console.error('updateProductWithImage error:', error);
-    await showError('Error inesperado al actualizar producto');
-    throw error;
-  }
-}
-
